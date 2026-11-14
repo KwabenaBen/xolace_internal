@@ -17,6 +17,7 @@ import {
   taskPlanArgs,
   validateTaskPlan,
 } from "./lib/tasks";
+import { clip, firstName, pushNewPeople, queuePush, taskUrl } from "./lib/push";
 import { loadReviews, rollUpFeature } from "./lib/reviews";
 import {
   extensionTypeValidator,
@@ -242,6 +243,7 @@ export const create = mutation({
     });
     // A new task on a feature in Internal testing sends it back to In progress.
     await rollUpFeature(ctx, featureId, taskId);
+    await pushNewPeople(ctx, { _id: taskId, ...plan }, { actorId: admin._id });
     return taskId;
   },
 });
@@ -378,6 +380,7 @@ export const update = mutation({
           ? changes.after
           : { ...changes.after, deadlineChangeType: lateMove.type, countsAsLate: lateMove.late },
     });
+    await pushNewPeople(ctx, { _id: taskId, ...plan }, { actorId: admin._id, was: task });
     return null;
   },
 });
@@ -492,6 +495,23 @@ export const propose = mutation({
       action: "task.proposed",
       after: { featureId, ...fields },
     });
+    // The admins decide proposals: tell them one is waiting.
+    const admins = (
+      await ctx.db
+        .query("users")
+        .withIndex("by_isActive", (q) => q.eq("isActive", true))
+        .take(500)
+    ).filter(isAdmin);
+    await queuePush(
+      ctx,
+      admins,
+      {
+        title: "New proposal",
+        body: `${firstName(user)} proposed ${clip(fields.title)} for ${clip(feature.title, 40)}.`,
+        url: taskUrl(taskId),
+      },
+      { except: user._id }
+    );
     return taskId;
   },
 });
@@ -524,6 +544,29 @@ export const approveProposal = mutation({
       after: { status: "todo", ...plan },
     });
     await rollUpFeature(ctx, task.featureId, task._id);
+    // The proposer hears it was approved (and, if it's now theirs, that's the same push).
+    const ownsIt = plan.ownerId === task.proposedBy;
+    await queuePush(
+      ctx,
+      [task.proposedBy],
+      {
+        title: "Proposal approved",
+        body: ownsIt
+          ? `${clip(plan.title)} is on the board, and it's yours.`
+          : `${clip(plan.title)} is on the board.`,
+        url: taskUrl(taskId),
+      },
+      { except: admin._id }
+    );
+    await pushNewPeople(
+      ctx,
+      { _id: taskId, ...plan },
+      {
+        actorId: admin._id,
+        // The proposer who owns it already heard; just the reviewer is new to them.
+        was: ownsIt ? { ownerId: plan.ownerId, peerReviewerId: undefined } : undefined,
+      }
+    );
     return null;
   },
 });
@@ -550,6 +593,16 @@ export const declineProposal = mutation({
       before: { status: task.status },
       after: { status: "declined", declineReason },
     });
+    await queuePush(
+      ctx,
+      [task.proposedBy],
+      {
+        title: "Proposal declined",
+        body: `${clip(task.title)}: ${clip(declineReason, 100)}`,
+        url: taskUrl(taskId),
+      },
+      { except: admin._id }
+    );
     return null;
   },
 });

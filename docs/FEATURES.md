@@ -656,6 +656,19 @@ hiding a button is never the only protection.
 
 A few things work without a screen of their own.
 
+- **Pushes** (on the iPhone app, once it's installed from TestFlight). The first time you sign in,
+  the phone asks if Cadence may send notifications. Then a banner comes when:
+  - you're given a task, or made the peer reviewer of one;
+  - someone asks you to review their code, or your code is approved or sent back;
+  - a task is ready for you to verify, or yours is verified or sent back with changes;
+  - someone asks for more time on a task you decide, and when your own request is decided;
+  - (admins) someone proposes a task, and when your proposal is decided.
+
+  Tapping a banner opens the task. Nobody gets a push about something they did themselves, and
+  nothing comes when a request is taken back. Signing out stops the pushes to that phone (one
+  phone per person: signing in on another moves them there), and so does being deactivated. The
+  website gets no pushes.
+
 - **Invites.** The four cofounders were invited when Cadence was set up. Each invite carries a
   role, a title and a one-time code, works once and expires after 14 days. The first codes come
   from the command that sets up the invites (or `invites:newCode`), because nobody can open the

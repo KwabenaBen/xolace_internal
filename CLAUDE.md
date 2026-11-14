@@ -142,7 +142,9 @@ src/constants/           theme.ts (spacing/layout/type tokens), labels.ts (enum 
 src/lib/                 Convex client, auth token storage, theme-preference (the Dark mode
                          switch's choice, remembered per device), error messages, hooks (useNow, useDeviceFlag for
                          per-device yes/no settings, useReduceTransparency, useAnnounce
-                         (read an error out with VoiceOver), useKeyboardShown, ...)
+                         (read an error out with VoiceOver), useKeyboardShown, ...), push.tsx
+                         (PushRegistration: the phone's push token and opening a tapped push;
+                         forgetThisPhone on sign-out; .web.tsx = nothing)
 convex/                  Backend (deployed by `bunx convex dev`)
   schema.ts              All tables + indexes
   convex.config.ts       App config: typed deployment env vars (CADENCE_DEMO), read via `env`
@@ -153,6 +155,8 @@ convex/                  Backend (deployed by `bunx convex dev`)
   passwords.ts           issueResetCode (admin: a one-time reset code for someone else),
                          resetWithCode (signed out: email + code + new password; signs them out
                          everywhere), internal newResetCode (CLI)
+  push.ts                savePushToken / clearPushToken (the signed-in phone), internal send
+                         (Expo's push service; forgets phones Expo says are gone), forgetTokens
   features.ts            list, get, create, update, markShipped (admin; from Internal testing);
                          internal rollUpStages (CLI, once per deployment)
   reviews.ts             requestPeerReview + submit + withdraw (owner), decidePeerReview (the
@@ -311,6 +315,18 @@ Aliases: `@/…` → `src/…`, `@convex/…` → `convex/…` (e.g. `@convex/_g
   `features.markShipped` (admin, from Internal testing, once no proposal waits on the feature; it
   rolls the stage up first, so a stale saved stage can't ship unverified work).
   `features:rollUpStages` (CLI) brings older features in line, once per deployment.
+- **Pushes (Phase 7):** a mutation queues them with `queuePush` (convex/lib/push.ts) after its
+  change; `push.send` delivers them after the mutation commits, so a failed change sends
+  nothing. Only active people with a phone (`users.pushToken`, one per person; a token moves to
+  whoever registered it last; cleared on sign-out and deactivation) get one, never the person who
+  caused it. The moments (the user's list): a task's new owner and new peer reviewer
+  (`pushNewPeople`: create, update, approveProposal); peer review requested; code approved or
+  sent back; ready to verify (to `decidersOf`: the verifiers); verified or changes asked for; a
+  request for more time (to its deciders) and its decision; a new proposal (to admins) and its
+  decision. Silent: a request taken back or closed by Cadence. Each carries `url: /tasks/<id>`,
+  which the app opens when it's tapped. Saving a token writes no activity entry (device
+  plumbing, not team data). The phone needs the EAS project id (`extra.eas.projectId`) to get a
+  token; without it nothing registers. iOS first.
 - **Activity entries about a task carry `taskId`** (its changes, comments, extension requests,
   a feature moved by its extension), which is how `activity.forTask` finds them. Comments are
   read from the activity log, not the `comments` table.

@@ -4,6 +4,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { logActivity } from "./lib/activity";
 import { isAdmin, requireUser } from "./lib/auth";
+import { clip, firstName, queuePush, taskUrl } from "./lib/push";
 import { appError } from "./lib/errors";
 import { deciderValidator, loadDeciders } from "./lib/extensions";
 import {
@@ -168,6 +169,16 @@ export const requestPeerReview = mutation({
       after: { status: "in_peer_review", ...(note !== "" ? { note } : {}), proofUrl },
     });
     await rollUpFeature(ctx, task.featureId, task._id);
+    await queuePush(
+      ctx,
+      [task.peerReviewerId],
+      {
+        title: "Review requested",
+        body: `${firstName(user)} asked you to review ${clip(task.title)}.`,
+        url: taskUrl(task._id),
+      },
+      { except: user._id }
+    );
     return reviewId;
   },
 });
@@ -216,6 +227,22 @@ export const decidePeerReview = mutation({
       after: { status, ...(note !== "" ? { note } : {}) },
     });
     await rollUpFeature(ctx, task.featureId, task._id);
+    await queuePush(
+      ctx,
+      [task.ownerId],
+      changes
+        ? {
+            title: "Changes asked for",
+            body: `${firstName(user)} sent ${clip(task.title)} back: ${clip(note, 100)}`,
+            url: taskUrl(task._id),
+          }
+        : {
+            title: "Code approved",
+            body: `${firstName(user)} approved ${clip(task.title)}. Submit it for verification.`,
+            url: taskUrl(task._id),
+          },
+      { except: user._id }
+    );
     return null;
   },
 });
@@ -276,6 +303,16 @@ export const submit = mutation({
       after: { status: "submitted", progress: 100, note, proofUrl },
     });
     await rollUpFeature(ctx, task.featureId, task._id);
+    await queuePush(
+      ctx,
+      await (await loadDeciders(ctx)).decidersOf(task),
+      {
+        title: "Ready to verify",
+        body: `${firstName(user)} submitted ${clip(task.title)}.`,
+        url: taskUrl(task._id),
+      },
+      { except: user._id }
+    );
     return reviewId;
   },
 });
@@ -348,6 +385,22 @@ export const verify = mutation({
       },
     });
     await rollUpFeature(ctx, task.featureId, task._id);
+    await queuePush(
+      ctx,
+      [task.ownerId],
+      changes
+        ? {
+            title: "Changes asked for",
+            body: `${firstName(user)} asked for changes on ${clip(task.title)}: ${clip(note, 100)}`,
+            url: taskUrl(task._id),
+          }
+        : {
+            title: "Task verified",
+            body: `${firstName(user)} verified ${clip(task.title)}. It's done.`,
+            url: taskUrl(task._id),
+          },
+      { except: user._id }
+    );
     return null;
   },
 });

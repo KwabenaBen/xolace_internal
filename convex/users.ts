@@ -125,7 +125,12 @@ export const setActive = mutation({
       }
     }
 
-    await ctx.db.patch("users", userId, { isActive });
+    // Deactivated: signed out everywhere, and no pushes to their phone (convex/push.ts).
+    await ctx.db.patch(
+      "users",
+      userId,
+      isActive ? { isActive } : { isActive, pushToken: undefined }
+    );
     if (!isActive) await revokeUserSessions(ctx, userId);
     await logActivity(ctx, {
       actorId: admin._id,

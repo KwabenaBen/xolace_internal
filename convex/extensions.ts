@@ -10,7 +10,9 @@ import {
   loadDeciders,
   toExtensionView,
 } from "./lib/extensions";
+import { formatDeadline } from "./lib/dates";
 import { isLateExtension } from "./lib/lateRule";
+import { clip, firstName, queuePush, taskUrl } from "./lib/push";
 import { getSettingValue } from "./lib/settings";
 import {
   cleanText,
@@ -109,6 +111,17 @@ export const request = mutation({
         beyondFeatureDeadline,
       },
     });
+    // Whoever decides hears it's waiting.
+    await queuePush(
+      ctx,
+      await deciders.decidersOf(task),
+      {
+        title: "More time asked for",
+        body: `${firstName(user)} asked for more time on ${clip(task.title)}: until ${formatDeadline(requestedDeadline, now)}.`,
+        url: taskUrl(taskId),
+      },
+      { except: user._id }
+    );
     return requestId;
   },
 });
@@ -163,6 +176,16 @@ export const decide = mutation({
         before: { status: "pending" },
         after: { status: "declined", note: decisionNote },
       });
+      await queuePush(
+        ctx,
+        [request.requestedBy],
+        {
+          title: "More time declined",
+          body: `${clip(task.title)}: ${clip(decisionNote, 100)}`,
+          url: taskUrl(task._id),
+        },
+        { except: user._id }
+      );
       return null;
     }
 
@@ -249,6 +272,16 @@ export const decide = mutation({
         after: { deadline: request.requestedDeadline },
       });
     }
+    await queuePush(
+      ctx,
+      [request.requestedBy],
+      {
+        title: "More time approved",
+        body: `${clip(task.title)} is now due ${formatDeadline(request.requestedDeadline, now)}${late ? " (it counts as late)" : ""}.`,
+        url: taskUrl(task._id),
+      },
+      { except: user._id }
+    );
     return null;
   },
 });

@@ -1,6 +1,9 @@
 import { useAuthActions } from "@convex-dev/auth/react";
+import { useMutation } from "convex/react";
 import { useState, type JSX } from "react";
 import { Text, View } from "react-native";
+
+import { api } from "@convex/_generated/api";
 
 import { DetailPage, useGoBack, usePageSize } from "@/components/ui/detail-page";
 import { PageHeader } from "@/components/ui/page-header";
@@ -9,12 +12,14 @@ import { PillButton } from "@/components/ui/pill-button";
 import { RolePill } from "@/components/ui/role-pill";
 import { fonts, usePageColors } from "@/components/ui/theme";
 import { getErrorMessage } from "@/lib/errors";
+import { forgetThisPhone } from "@/lib/push";
 import { useSignedInUser } from "@/lib/use-current-user";
 
 /** Settings → Account & security: who you are on Cadence, and sign out. */
 export default function AccountScreen(): JSX.Element {
   const user = useSignedInUser();
   const { signOut } = useAuthActions();
+  const clearPushToken = useMutation(api.push.clearPushToken);
   const goBack = useGoBack();
   const { s, content } = usePageSize();
   const c = usePageColors();
@@ -25,6 +30,8 @@ export default function AccountScreen(): JSX.Element {
     setError(null);
     setIsSigningOut(true);
     try {
+      // No more pushes to this phone for this person (on the phone; nothing on the website).
+      await forgetThisPhone(clearPushToken);
       // Clears the local session; the root layout's auth guard then shows the welcome screen.
       await signOut();
     } catch (e) {

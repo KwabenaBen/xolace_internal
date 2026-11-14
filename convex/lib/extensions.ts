@@ -62,6 +62,15 @@ export async function loadDeciders(ctx: QueryCtx) {
       if ((await ownerIsAdmin(task)) && reviewerDecides(task)) return reviewer!._id === user._id;
       return isAdmin(user);
     },
+    /**
+     * The people who may decide on `task` (the same ones `canDecide` says yes to), e.g. to tell
+     * them it's waiting. Empty when nobody could.
+     */
+    async decidersOf(task: Doc<"tasks">): Promise<Doc<"users">[]> {
+      if (task.ownerId === undefined) return [];
+      if ((await ownerIsAdmin(task)) && reviewerDecides(task)) return [reviewer!];
+      return activeAdmins.filter((a) => a._id !== task.ownerId);
+    },
     /** Whether anyone can decide on `task` (asking is refused when nobody could). */
     async hasDecider(task: Doc<"tasks">): Promise<boolean> {
       if (!(await ownerIsAdmin(task))) return true;

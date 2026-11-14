@@ -10,6 +10,7 @@ import { HeaderCancel } from "@/components/planning/header-cancel";
 import { LoadingScreen } from "@/components/loading-screen";
 import { Sidebar } from "@/components/web/sidebar";
 import { useCurrentUser } from "@/lib/use-current-user";
+import { PushRegistration } from "@/lib/push";
 import { useIsDesktop } from "@/lib/use-desktop";
 
 /**
@@ -94,7 +95,15 @@ export default function AppLayout(): JSX.Element {
     </Stack>
   );
 
-  if (!desktop) return stack;
+  // The phone registers for pushes and opens what a tapped one is about (nothing on the web).
+  if (!desktop) {
+    return (
+      <>
+        {stack}
+        <PushRegistration />
+      </>
+    );
+  }
   return (
     <View style={{ flex: 1, flexDirection: "row", backgroundColor: background }}>
       <Sidebar />

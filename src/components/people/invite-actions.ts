@@ -56,6 +56,7 @@ export function inviteActions({
         await Share.share({ message: inviteMessage(invite, now) });
       },
       stayOpen: true,
+      local: true,
     });
   }
   if (live && canCopy) {
@@ -73,6 +74,7 @@ export function inviteActions({
         }
       },
       stayOpen: true,
+      local: true,
     });
   }
   actions.push({

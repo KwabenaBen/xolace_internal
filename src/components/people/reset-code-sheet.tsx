@@ -45,6 +45,7 @@ export function ResetCodeSheet({
             }
           },
           stayOpen: true,
+          local: true,
         }
       : {
           key: "share",
@@ -54,6 +55,7 @@ export function ResetCodeSheet({
             await Share.share({ message: resetMessage(issued) });
           },
           stayOpen: true,
+          local: true,
         },
   ];
   return (

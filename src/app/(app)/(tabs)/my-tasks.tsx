@@ -33,7 +33,8 @@ export default function MyTasksScreen(): JSX.Element {
   // The form creates a task for admins and a proposal for members, so say which.
   const newLabel = user.role === "admin" ? "New task" : "Propose task";
 
-  if (data === undefined) {
+  // Everything on the page loaded first, so sections don't pop in above what you're reading.
+  if (data === undefined || extensions === undefined || reviews === undefined) {
     return (
       <Screen title="My Tasks">
         <Spinner />
@@ -88,7 +89,7 @@ export default function MyTasksScreen(): JSX.Element {
           <Text
             style={{ fontFamily: fonts.medium, fontSize: 15, color: c.muted, paddingHorizontal: 4 }}
           >
-            Nothing assigned to you yet.
+            Nothing assigned to you yet. Tasks an admin gives you show up here.
           </Text>
         ) : (
           data.owned.map((task) => (

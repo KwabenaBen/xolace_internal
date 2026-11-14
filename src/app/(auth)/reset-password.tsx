@@ -26,8 +26,14 @@ export default function ResetPasswordScreen(): JSX.Element {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // The reset worked but signing straight in didn't: the code is used up, so send them to Sign in.
+  const [changed, setChanged] = useState(false);
 
   async function handleReset() {
+    if (changed) {
+      router.replace("/sign-in");
+      return;
+    }
     if (email.trim().length === 0 || code.trim().length === 0) {
       setError("Enter your email and the reset code from your admin.");
       return;
@@ -50,7 +56,10 @@ export default function ResetPasswordScreen(): JSX.Element {
       await signIn("password", { email, password, flow: "signIn" });
     } catch {
       // The password is changed even if signing in hiccups.
-      setError("Your password is changed. Tap Sign in below and use it.");
+      setChanged(true);
+      setCode("");
+      setPassword("");
+      setError("Your password is changed. Sign in with it.");
     } finally {
       setIsSubmitting(false);
     }
@@ -109,7 +118,11 @@ export default function ResetPasswordScreen(): JSX.Element {
         returnKeyType="go"
         onSubmitEditing={handleReset}
       />
-      <PillButton label="Set new password" onPress={handleReset} isLoading={isSubmitting} />
+      <PillButton
+        label={changed ? "Go to sign in" : "Set new password"}
+        onPress={handleReset}
+        isLoading={isSubmitting}
+      />
     </AuthFormScreen>
   );
 }

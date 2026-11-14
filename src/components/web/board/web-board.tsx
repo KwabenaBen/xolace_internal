@@ -148,6 +148,7 @@ export function WebBoardView({
   const stats = board === undefined ? null : computeBoardStats(board, now, user._id);
   const cards = board === undefined ? [] : visibleFeatures(board, filter);
   const rows = board === undefined ? [] : upcomingTasks(board, filter);
+  const hasTasks = (board ?? []).some((group) => group.tasks.length > 0);
   const nextGroup =
     stats?.nextUp == null
       ? undefined
@@ -355,6 +356,7 @@ export function WebBoardView({
                     rows={rows}
                     now={now}
                     filtered={filtered}
+                    hasTasks={hasTasks}
                     onOpenTask={openTask}
                     onClearFilters={() => setFilter(NO_FILTER)}
                   />
@@ -423,6 +425,7 @@ export function WebBoardView({
                     rows={rows}
                     now={now}
                     filtered={filtered}
+                    hasTasks={hasTasks}
                     onOpenTask={openTask}
                     onClearFilters={() => setFilter(NO_FILTER)}
                   />

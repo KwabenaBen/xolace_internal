@@ -36,6 +36,20 @@ export default function AdminScreen(): JSX.Element {
   const c = usePageColors();
   const featureTitle = new Map((proposals?.features ?? []).map((f) => [f._id, f.title]));
 
+  // Everything on the page loaded first, so sections don't pop in above what you're reading.
+  if (
+    proposals === undefined ||
+    extensions === undefined ||
+    reviews === undefined ||
+    features === undefined
+  ) {
+    return (
+      <Screen title="Admin">
+        <Spinner />
+      </Screen>
+    );
+  }
+
   return (
     <Screen
       title="Admin"
@@ -114,35 +128,31 @@ export default function AdminScreen(): JSX.Element {
           ))}
         </View>
       ) : null}
-      {proposals === undefined ? (
-        <Spinner />
-      ) : (
-        <View style={{ gap: 12 }}>
-          <SectionTitle s={1} title="Proposals to review" count={proposals.proposals.length} />
-          {proposals.proposals.length === 0 ? (
-            <Text
-              style={{
-                fontFamily: fonts.medium,
-                fontSize: 15,
-                color: c.muted,
-                paddingHorizontal: 4,
-              }}
-            >
-              Nothing waiting. Proposals from the team show up here.
-            </Text>
-          ) : (
-            proposals.proposals.map((task) => (
-              <TaskRow
-                key={task._id}
-                task={task}
-                now={now}
-                featureTitle={featureTitle.get(task.featureId)}
-                onPress={() => openTask(task._id)}
-              />
-            ))
-          )}
-        </View>
-      )}
+      <View style={{ gap: 12 }}>
+        <SectionTitle s={1} title="Proposals to review" count={proposals.proposals.length} />
+        {proposals.proposals.length === 0 ? (
+          <Text
+            style={{
+              fontFamily: fonts.medium,
+              fontSize: 15,
+              color: c.muted,
+              paddingHorizontal: 4,
+            }}
+          >
+            Nothing waiting. Proposals from the team show up here.
+          </Text>
+        ) : (
+          proposals.proposals.map((task) => (
+            <TaskRow
+              key={task._id}
+              task={task}
+              now={now}
+              featureTitle={featureTitle.get(task.featureId)}
+              onPress={() => openTask(task._id)}
+            />
+          ))
+        )}
+      </View>
     </Screen>
   );
 }

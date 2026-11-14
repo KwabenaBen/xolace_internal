@@ -1,12 +1,13 @@
 import { useMutation, useQuery } from "convex/react";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { Spinner } from "heroui-native";
 import type { JSX } from "react";
 
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toDateOnly } from "@convex/lib/dates";
 
-import { LoadingScreen } from "@/components/loading-screen";
+import { Screen } from "@/components/screen";
 import { AdminOnly } from "@/components/planning/admin-only";
 import { useToast } from "@/components/ui/toast";
 import { FeatureForm } from "@/components/planning/feature-form";
@@ -19,7 +20,13 @@ export default function EditFeatureScreen(): JSX.Element {
   const router = useRouter();
   const toast = useToast();
 
-  if (data === undefined) return <LoadingScreen />;
+  if (data === undefined) {
+    return (
+      <Screen withHeader dialogTitle="Edit feature">
+        <Spinner />
+      </Screen>
+    );
+  }
   if (data === null) return <NotFound what="feature" />;
   const { feature } = data;
 

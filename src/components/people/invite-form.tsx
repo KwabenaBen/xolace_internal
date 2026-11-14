@@ -150,6 +150,7 @@ export function InviteForm({
         dialogTitle="Invite ready"
         footer={
           <View className="gap-3">
+            <FormError message={error} />
             {created !== undefined && live ? (
               process.env.EXPO_OS !== "web" ? (
                 <Button
@@ -162,7 +163,10 @@ export function InviteForm({
               ) : (
                 <Button
                   onPress={() => {
-                    void copyText(inviteMessage(created, now)).then(setCopied);
+                    void copyText(inviteMessage(created, now)).then((ok) => {
+                      setCopied(ok);
+                      setError(ok ? null : "Couldn't copy. Select the code and copy it instead.");
+                    });
                   }}
                 >
                   {copied ? "Copied" : "Copy invite"}

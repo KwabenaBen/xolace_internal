@@ -42,7 +42,7 @@ export default function FeaturePersonScreen(): JSX.Element {
   if (data === undefined) {
     return (
       <DetailPage title="Person" content={content}>
-        <PageLoading />
+        <PageLoading s={s} onBack={goBack} />
       </DetailPage>
     );
   }

@@ -1,17 +1,17 @@
 import { useMutation, useQuery } from "convex/react";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { Typography } from "heroui-native";
+import { Spinner, Typography } from "heroui-native";
 import type { JSX } from "react";
 
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { isPlanLocked } from "@convex/lib/validators";
 
-import { LoadingScreen } from "@/components/loading-screen";
 import { AdminOnly } from "@/components/planning/admin-only";
 import { useToast } from "@/components/ui/toast";
 import { NotFound } from "@/components/planning/not-found";
 import { TaskForm, taskToFormValues, toTaskPlan } from "@/components/planning/task-form";
+import { lockedNote } from "@/components/task/use-task-state";
 import { Screen } from "@/components/screen";
 import { ruleValue } from "@/components/team-rules/rules";
 import { useSignedInUser } from "@/lib/use-current-user";
@@ -30,7 +30,13 @@ export default function EditTaskScreen(): JSX.Element {
   const toast = useToast();
   const user = useSignedInUser();
 
-  if (data === undefined || users === undefined) return <LoadingScreen />;
+  if (data === undefined || users === undefined) {
+    return (
+      <Screen withHeader dialogTitle="Edit task">
+        <Spinner />
+      </Screen>
+    );
+  }
   if (data === null) return <NotFound what="task" />;
   const { task } = data;
   const isProposal = task.status === "proposed";
@@ -38,8 +44,7 @@ export default function EditTaskScreen(): JSX.Element {
     return (
       <Screen withHeader dialogTitle="Edit task">
         <Typography type="body" color="muted">
-          This task is in review, submitted or verified, so its plan is locked. It can change again
-          once it&apos;s sent back to its owner.
+          {lockedNote(task.status)}
         </Typography>
       </Screen>
     );

@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { useIsOffline } from "@/components/offline-banner";
 import { getErrorMessage } from "@/lib/errors";
 
 export type SheetAction = {
@@ -14,16 +15,25 @@ export type SheetAction = {
   run: () => Promise<void>;
   /** Back to the options afterwards instead of closing (e.g. New code, to share the new one). */
   stayOpen?: boolean;
+  /** Needs no server (Share, Copy), so it works offline too. */
+  local?: boolean;
 };
+
+/** What a save tapped offline says: Convex would hold it, spinning, until the connection's back. */
+export const OFFLINE_SAVE_MESSAGE = "You're offline. Try again once you reconnect.";
 
 /**
  * The state behind a sheet of actions (ActionSheet, a person's card): which action is asking
  * "are you sure?", whether one is running, and the error from the last one. Confirmations happen
- * inside the sheet, since iOS won't show an alert over a modal that's closing.
+ * inside the sheet, since iOS won't show an alert over a modal that's closing. Offline, an action
+ * that needs the server says so instead of running (Convex holds it until reconnect, so it would
+ * spin with the sheet locked); one already running doesn't lock the sheet any more.
  */
 export function useSheetActions(onClose: () => void): {
   asking: SheetAction | null;
   busy: boolean;
+  /** Busy, and online: no swiping it away (offline it can always close). */
+  locked: boolean;
   error: string | null;
   /** Tap on an action: ask first if it needs it, else run it. */
   choose: (action: SheetAction) => void;
@@ -31,14 +41,19 @@ export function useSheetActions(onClose: () => void): {
   run: (action: SheetAction) => Promise<void>;
   /** "Not now": back to the options. */
   back: () => void;
-  /** Close the sheet (not while an action is running). */
+  /** Close the sheet (not while an action is running, unless offline). */
   close: () => void;
 } {
   const [asking, setAsking] = useState<SheetAction | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isOffline = useIsOffline();
 
   async function run(action: SheetAction) {
+    if (isOffline && action.local !== true) {
+      setError(OFFLINE_SAVE_MESSAGE);
+      return;
+    }
     setError(null);
     setBusy(true);
     try {
@@ -55,6 +70,7 @@ export function useSheetActions(onClose: () => void): {
   return {
     asking,
     busy,
+    locked: busy && !isOffline,
     error,
     choose: (action) => {
       setError(null);
@@ -67,7 +83,7 @@ export function useSheetActions(onClose: () => void): {
       setError(null);
     },
     close: () => {
-      if (busy) return;
+      if (busy && !isOffline) return;
       setAsking(null);
       setError(null);
       onClose();

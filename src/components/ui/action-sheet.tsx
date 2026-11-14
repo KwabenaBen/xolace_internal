@@ -42,11 +42,11 @@ function ActionSheetBody({
   const insets = useSafeAreaInsets();
   const [muted, danger] = useThemeColor(["muted", "danger"]);
   const sheet = useSheet();
-  const { asking, busy, error, choose, run, back, close } = useSheetActions(sheet.close);
+  const { asking, busy, locked, error, choose, run, back, close } = useSheetActions(sheet.close);
   const { setLocked } = sheet;
 
   // No swiping it away while an action is saving.
-  useEffect(() => setLocked(busy), [busy, setLocked]);
+  useEffect(() => setLocked(locked), [locked, setLocked]);
 
   return (
     <View style={{ flexShrink: 1, paddingBottom: insets.bottom + 8 }}>

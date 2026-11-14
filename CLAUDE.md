@@ -394,6 +394,15 @@ Aliases: `@/…` → `src/…`, `@convex/…` → `convex/…` (e.g. `@convex/_g
   fixed (the form, the card). Inside a Sheet, call it once the save is done: on iOS the closing
   card sits above the toast. A date field inside a Sheet uses `DateField inline` (a sheet opened
   from a sheet sits badly on iOS).
+- **Offline:** Convex holds a mutation or action made offline until the connection is back, so it
+  never fails, it spins. `SaveSheet` and `useSheetActions` (ActionSheet, person card) refuse a
+  save while `useIsOffline()` with `OFFLINE_SAVE_MESSAGE`, and never lock a sheet offline; an
+  action that needs no server (Share, Copy) sets `local: true`. Sign out does the same. Offline at
+  start-up the splash gives way to `LoadingScreen` ("Waiting for a connection"); a page's
+  `PageLoading` takes `onBack` so it keeps a way out. Every query's `undefined` is a loading
+  state, and a page with several queries waits for all of them (no sections popping in).
+- **Errors read aloud:** a form or card that shows an error also calls `useAnnounce(error)`
+  (VoiceOver; `accessibilityLiveRegion` is Android-only), the auth screens included.
 - **The Board**: Montserrat stickers on the theme's page (`src/components/board/`). Bento tile
   sizes are reference points
   multiplied by `s = width / 402` (capped at 520 wide). Read Reanimated shared values with

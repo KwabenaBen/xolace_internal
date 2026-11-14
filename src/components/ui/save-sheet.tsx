@@ -4,8 +4,10 @@ import { useEffect, useState, type JSX, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useIsOffline } from "@/components/offline-banner";
 import { FormError } from "@/components/planning/form-error";
 import { Sheet, useSheet } from "@/components/ui/sheet";
+import { OFFLINE_SAVE_MESSAGE } from "@/components/ui/use-sheet-actions";
 import { colors, fonts, usePageColors } from "@/components/ui/theme";
 import { getErrorMessage } from "@/lib/errors";
 import { useKeyboardShown } from "@/lib/use-keyboard-shown";
@@ -59,9 +61,11 @@ function SaveSheetBody({
   const { close, setLocked } = sheet;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isOffline = useIsOffline();
 
-  // No swiping it away while saving.
-  useEffect(() => setLocked(busy), [busy, setLocked]);
+  // No swiping it away while saving (offline it can always close: the save waits for the
+  // connection, and Convex sends it then).
+  useEffect(() => setLocked(busy && !isOffline), [busy, isOffline, setLocked]);
 
   async function save() {
     if (!isChanged) {
@@ -70,6 +74,10 @@ function SaveSheetBody({
     }
     if (problem !== undefined && problem !== null) {
       setError(problem);
+      return;
+    }
+    if (isOffline) {
+      setError(OFFLINE_SAVE_MESSAGE);
       return;
     }
     setError(null);
@@ -101,7 +109,7 @@ function SaveSheetBody({
           accessibilityRole="button"
           accessibilityLabel="Close"
           hitSlop={12}
-          disabled={busy}
+          disabled={busy && !isOffline}
           onPress={close}
         >
           <Ionicons name="close" size={22} color={muted} />

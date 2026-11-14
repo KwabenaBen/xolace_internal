@@ -152,6 +152,8 @@ export function TaskForm({
   const openFeatures = (features ?? []).filter(
     (f) => f.status !== "shipped" || f._id === values.featureId
   );
+  // Loaded, and nothing to put a task in: say so now rather than at submit.
+  const noOpenFeature = features !== undefined && openFeatures.length === 0;
   const activeUsers = (users ?? []).filter((u) => u.isActive);
   const userOptions = activeUsers.map((u) => ({
     value: u._id,
@@ -213,7 +215,7 @@ export function TaskForm({
         // The error sits right above the button, where the eye is after tapping it.
         <View className="gap-3">
           <FormError message={error} />
-          <Button onPress={submit} isDisabled={isSubmitting}>
+          <Button onPress={submit} isDisabled={isSubmitting || noOpenFeature}>
             {isSubmitting ? "Saving…" : SUBMIT_LABELS[mode]}
           </Button>
         </View>
@@ -237,7 +239,15 @@ export function TaskForm({
         onChange={(id) => set("featureId", id)}
         placeholder={features === undefined ? "Loading…" : "Choose a feature"}
         isDisabled={lockFeature}
+        emptyMessage={
+          features === undefined ? "Loading…" : "No features are open yet. An admin adds one first."
+        }
       />
+      {noOpenFeature ? (
+        <Typography type="body-sm" color="muted">
+          No features are open yet. An admin needs to add one before tasks can go in it.
+        </Typography>
+      ) : null}
 
       <TextField isRequired>
         <Label>Title</Label>
@@ -286,7 +296,8 @@ export function TaskForm({
             value={values.ownerId}
             options={userOptions}
             onChange={(id) => set("ownerId", id)}
-            placeholder="Choose the owner"
+            placeholder={users === undefined ? "Loading…" : "Choose the owner"}
+            emptyMessage={users === undefined ? "Loading…" : "Nobody on the team yet."}
           />
           {values.kind === "code" ? (
             <View className="gap-1.5">

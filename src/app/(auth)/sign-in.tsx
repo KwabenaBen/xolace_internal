@@ -27,7 +27,12 @@ export default function SignInScreen(): JSX.Element {
       // On success the root layout's auth guard switches to the app.
       await signIn("password", { email, password, flow: "signIn" });
     } catch (e) {
-      setError(getErrorMessage(e, "That email and password don't match an account."));
+      setError(
+        getErrorMessage(
+          e,
+          "That email and password don't match an account. After several wrong tries, sign-in pauses for a while."
+        )
+      );
     } finally {
       setIsSubmitting(false);
     }

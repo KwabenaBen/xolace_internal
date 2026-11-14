@@ -65,7 +65,7 @@ function PhoneFeature({ featureId }: { featureId: Id<"features"> }): JSX.Element
   if (data === undefined) {
     return (
       <DetailPage title="Feature" content={content}>
-        <PageLoading />
+        <PageLoading s={s} onBack={goBack} />
       </DetailPage>
     );
   }
@@ -165,7 +165,11 @@ function PhoneFeature({ featureId }: { featureId: Id<"features"> }): JSX.Element
                 paddingHorizontal: 4,
               }}
             >
-              No tasks yet.
+              {feature.status === "shipped"
+                ? "No tasks."
+                : isAdmin
+                  ? "No tasks yet. Add the first with “Add task”."
+                  : "No tasks yet. Suggest one with “Propose a task”."}
             </Text>
           ) : (
             tasks.map((task) => (

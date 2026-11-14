@@ -25,6 +25,8 @@ type OptionPickerProps<T extends string> = {
   /** "field": a form input. "chip": a compact filter pill. */
   variant?: "field" | "chip";
   isDisabled?: boolean;
+  /** What the open list says when there's nothing in it (default "Nothing to choose yet."). */
+  emptyMessage?: string;
 };
 
 /**
@@ -40,6 +42,7 @@ export function OptionPicker<T extends string>({
   clearLabel,
   variant = "field",
   isDisabled = false,
+  emptyMessage,
 }: OptionPickerProps<T>): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const insets = useSafeAreaInsets();
@@ -124,6 +127,13 @@ export function OptionPicker<T extends string>({
                 </Pressable>
               </View>
               <SheetScrollView contentContainerClassName="px-2 pb-2">
+                {rows.length === 0 ? (
+                  <View className="px-3 py-3">
+                    <Typography type="body-sm" color="muted">
+                      {emptyMessage ?? "Nothing to choose yet."}
+                    </Typography>
+                  </View>
+                ) : null}
                 {rows.map((row) => {
                   const isSelected = row.value === value;
                   return (

@@ -42,7 +42,7 @@ export function PhonePersonLogs({ userId }: { userId: string }): JSX.Element {
   if (first === undefined) {
     return (
       <DetailPage title="Logs" content={content}>
-        <PageLoading />
+        <PageLoading s={s} onBack={goBack} />
       </DetailPage>
     );
   }

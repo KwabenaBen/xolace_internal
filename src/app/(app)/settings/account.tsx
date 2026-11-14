@@ -5,6 +5,7 @@ import { Text, View } from "react-native";
 
 import { api } from "@convex/_generated/api";
 
+import { useIsOffline } from "@/components/offline-banner";
 import { DetailPage, useGoBack, usePageSize } from "@/components/ui/detail-page";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
@@ -13,6 +14,7 @@ import { RolePill } from "@/components/ui/role-pill";
 import { fonts, usePageColors } from "@/components/ui/theme";
 import { getErrorMessage } from "@/lib/errors";
 import { forgetThisPhone } from "@/lib/push";
+import { useAnnounce } from "@/lib/use-announce";
 import { useSignedInUser } from "@/lib/use-current-user";
 
 /** Settings → Account & security: who you are on Cadence, and sign out. */
@@ -25,8 +27,15 @@ export default function AccountScreen(): JSX.Element {
   const c = usePageColors();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isOffline = useIsOffline();
+  useAnnounce(error);
 
   async function handleSignOut() {
+    // Offline, Convex would hold the sign-out (and spin) until the connection's back.
+    if (isOffline) {
+      setError("You're offline. Sign out once you're back online.");
+      return;
+    }
     setError(null);
     setIsSigningOut(true);
     try {
@@ -58,8 +67,8 @@ export default function AccountScreen(): JSX.Element {
           {row("Time zone", user.timezone)}
         </Panel>
         <Text style={{ fontFamily: fonts.medium, fontSize: 13, lineHeight: 19, color: c.muted }}>
-          Your password can&apos;t be seen by anyone, admins included. A way to reset a forgotten
-          one isn&apos;t built yet.
+          Your password can&apos;t be seen by anyone, admins included. Forgot it? An admin can give
+          you a one-time reset code from People; use Forgot password? on the sign-in screen.
         </Text>
         {error !== null ? (
           <Text

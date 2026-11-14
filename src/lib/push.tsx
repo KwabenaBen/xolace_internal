@@ -77,7 +77,9 @@ export function PushRegistration(): null {
       opened.add(id);
       router.push(url as Href);
     };
-    void Notifications.getLastNotificationResponseAsync().then(open);
+    Notifications.getLastNotificationResponseAsync()
+      .then(open)
+      .catch(() => undefined);
     const subscription = Notifications.addNotificationResponseReceivedListener(open);
     return () => subscription.remove();
   }, [router]);

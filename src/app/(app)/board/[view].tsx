@@ -50,7 +50,11 @@ export default function BoardListScreen(): JSX.Element {
   if (known) {
     groups =
       view === "waiting"
-        ? proposals && proposalGroups(proposals.proposals, proposals.features)
+        ? // Every list on the page loaded first, so nothing pops in (or reads "nothing waiting").
+          proposals &&
+          board &&
+          extensions &&
+          proposalGroups(proposals.proposals, proposals.features)
         : board && boardGroupsFor(view, board, now);
   }
   const copy = known ? BOARD_LISTS[view] : null;
@@ -85,7 +89,7 @@ export default function BoardListScreen(): JSX.Element {
             }
             onBack={goBack}
           />
-          {inReview.length > 0 ? (
+          {groups !== undefined && inReview.length > 0 ? (
             <View style={{ gap: 12 * s }}>
               <SectionTitle s={s} title="In review" count={inReview.length} />
               {inReview.map(({ task, featureTitle }) => (
@@ -102,7 +106,10 @@ export default function BoardListScreen(): JSX.Element {
               ) : null}
             </View>
           ) : null}
-          {view === "waiting" && extensions !== undefined && extensions.length > 0 ? (
+          {groups !== undefined &&
+          view === "waiting" &&
+          extensions !== undefined &&
+          extensions.length > 0 ? (
             <View style={{ gap: 12 * s }}>
               <SectionTitle s={s} title="More time asked for" count={extensions.length} />
               {extensions.map((item) => (

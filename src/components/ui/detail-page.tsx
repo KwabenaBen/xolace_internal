@@ -64,11 +64,24 @@ export function DetailPage({
   );
 }
 
-export function PageLoading(): JSX.Element {
+/**
+ * A page's spinner. With `onBack` (pages whose own header waits for their data) it also shows the
+ * back button, so a page that's slow to load, or opened offline, always has a way out.
+ */
+export function PageLoading({ s, onBack }: { s?: number; onBack?: () => void } = {}): JSX.Element {
   const c = usePageColors();
-  return (
+  const spinner = (
     <View style={{ paddingTop: 80, alignItems: "center" }}>
       <ActivityIndicator color={c.text} />
+    </View>
+  );
+  if (onBack === undefined) return spinner;
+  return (
+    <View>
+      <View style={{ flexDirection: "row" }}>
+        <RoundButton symbol={symbols.back} label="Back" onPress={onBack} s={s ?? 1} />
+      </View>
+      {spinner}
     </View>
   );
 }

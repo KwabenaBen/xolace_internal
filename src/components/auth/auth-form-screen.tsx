@@ -7,6 +7,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { spacing } from "@/constants/theme";
+import { useAnnounce } from "@/lib/use-announce";
 
 import { DotWordmark } from "./dot-wordmark";
 
@@ -28,6 +29,8 @@ export function AuthFormScreen({
   footer,
 }: AuthFormScreenProps): JSX.Element {
   const insets = useSafeAreaInsets();
+  // VoiceOver reads a new error out (accessibilityLiveRegion only works on Android).
+  useAnnounce(error);
   const router = useRouter();
   const foreground = useThemeColor("foreground");
 

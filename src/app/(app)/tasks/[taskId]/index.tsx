@@ -73,7 +73,7 @@ function PhoneTask({ taskId }: { taskId: Id<"tasks"> }): JSX.Element {
 
   let body: JSX.Element;
   if (data === undefined) {
-    body = <PageLoading />;
+    body = <PageLoading s={s} onBack={goBack} />;
   } else if (data === null) {
     body = <PageNotFound s={s} message="This task doesn't exist." onBack={goBack} />;
   } else {

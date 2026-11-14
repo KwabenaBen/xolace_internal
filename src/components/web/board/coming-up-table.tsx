@@ -100,12 +100,15 @@ export function ComingUpTable({
   rows,
   now,
   filtered,
+  hasTasks,
   onOpenTask,
   onClearFilters,
 }: {
   rows: TaskWithFeature[];
   now: number;
   filtered: boolean;
+  /** Whether there are any tasks at all (else "No tasks yet" rather than "every one verified"). */
+  hasTasks: boolean;
   onOpenTask: (taskId: string) => void;
   onClearFilters: () => void;
 }): JSX.Element {
@@ -166,7 +169,11 @@ export function ComingUpTable({
       {rows.length === 0 ? (
         <View style={{ paddingHorizontal: 12, paddingVertical: 28, gap: 10 }}>
           <Text style={{ ...webType.body, color: c.muted }}>
-            {filtered ? "No tasks match these filters." : "Nothing open. Every task is verified."}
+            {filtered
+              ? "No tasks match these filters."
+              : hasTasks
+                ? "Nothing open. Every task is verified."
+                : "No tasks yet. Add them from a feature's page."}
           </Text>
           {filtered ? (
             <Pressable

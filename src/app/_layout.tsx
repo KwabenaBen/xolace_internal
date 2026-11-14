@@ -10,7 +10,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { FONT_FILES } from "@/components/ui/theme";
 import { LoadingScreen } from "@/components/loading-screen";
-import { OfflineBanner } from "@/components/offline-banner";
+import { OfflineBanner, useIsOffline } from "@/components/offline-banner";
 import { ToastProvider } from "@/components/ui/toast";
 import { authStorage } from "@/lib/auth-storage";
 import { convex } from "@/lib/convex";
@@ -50,11 +50,15 @@ function RootNavigator(): JSX.Element {
   useEffect(() => {
     void applySavedTheme().finally(() => setThemeReady(true));
   }, []);
-  const isReady = !isLoading && themeReady && (fontsLoaded || fontError !== null);
+  const shellReady = themeReady && (fontsLoaded || fontError !== null);
+  const isReady = !isLoading && shellReady;
+  // Offline, auth can't be confirmed until the connection is back: drop the splash anyway, so the
+  // offline banner and "Waiting for a connection" (LoadingScreen) show instead of a frozen splash.
+  const isOffline = useIsOffline();
 
   useEffect(() => {
-    if (isReady) void SplashScreen.hideAsync();
-  }, [isReady]);
+    if (isReady || (shellReady && isOffline)) void SplashScreen.hideAsync();
+  }, [isReady, shellReady, isOffline]);
 
   // Mount the navigator only once auth is known, so a refresh on web keeps its URL
   // instead of bouncing through the sign-in screen.

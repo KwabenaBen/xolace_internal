@@ -127,11 +127,11 @@ function PersonCardBody({
   const c = usePageColors();
   const insets = useSafeAreaInsets();
   const sheet = useSheet();
-  const { asking, busy, error, choose, run, back, close } = useSheetActions(sheet.close);
+  const { asking, busy, locked, error, choose, run, back, close } = useSheetActions(sheet.close);
   const { setLocked } = sheet;
 
   // No swiping it away while an option is saving.
-  useEffect(() => setLocked(busy), [busy, setLocked]);
+  useEffect(() => setLocked(locked), [locked, setLocked]);
 
   const first = person.name.trim().split(/\s+/)[0] ?? person.name;
   const role = ROLE_LABELS[person.role];

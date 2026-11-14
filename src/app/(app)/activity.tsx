@@ -139,7 +139,9 @@ export default function ActivityScreen(): JSX.Element {
           <Text
             style={{ fontFamily: fonts.medium, fontSize: 15, color: c.muted, paddingHorizontal: 4 }}
           >
-            Nothing yet.
+            {actorId === undefined
+              ? "Nothing yet."
+              : `Nothing from ${(people ?? []).find((p) => p._id === actorId)?.name.split(" ")[0] ?? "them"} yet.`}
           </Text>
         ) : (
           days.map((day) => (

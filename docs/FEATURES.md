@@ -709,7 +709,10 @@ A few things work without a screen of their own.
 - **Live updates.** A change made on one device appears on everyone else's within seconds;
   nobody needs to refresh.
 - **Offline banner.** Cadence works online only. When the connection drops, an amber bar says
-  "You're offline. Changes won't save until you reconnect."
+  "You're offline. Changes won't save until you reconnect." A card's Save (or Sign out) tapped offline says
+  "You're offline. Try again once you reconnect." instead of spinning, and a card can always be
+  closed offline. Opening the app offline shows "Waiting for a connection" under the bar, and a
+  page that's still loading keeps its back button.
 - **Something went wrong.** If a screen fails to load (a broken link, a lost connection, a
   permission that changed), a screen explains what happened, with **Try again** and **Back
   to the Board**, instead of a blank page. A link to a task or feature that doesn't exist shows

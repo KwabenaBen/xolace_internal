@@ -512,7 +512,9 @@ UX, security) and write the findings up before moving on.
       end-of-phase audit is in the System audit doc's "Phase 6 audit" tab, its fixes on this
       branch._
 - [ ] **Phase 7 — Notifications & release:** push tokens, immediate pushes, digest + reminder
-      crons, empty/loading/error states, EAS build to TestFlight, web deploy.
+      crons, empty/loading/error states, EAS build to TestFlight, web deploy. Branch
+      `cadence-phase-7` (from `main`, 14 Nov). _The user's decisions (14 Nov) are below under
+      "Phase 7 decisions"._
 
 ## Open decisions (carry forward)
 
@@ -529,41 +531,37 @@ UX, security) and write the findings up before moving on.
   it isn't in expo-blur 58.0.6, the version Expo Go ships. Revisit when a release has it, or
   with the Phase 7 dev build; web is fine.
 
-- **App identity:** `app.json` still has the template's name/slug (`xolace_internal`) and scheme
-  (`heroui-native-app`); the product name is "Cadence". An iOS bundle identifier is needed
-  before EAS builds (Phase 7).
 - **Known HeroUI-on-web issue:** in the web dev build, HeroUI's `Button` logs
   `[colorKit.RGB] … default color "black" will be used` (its JS colour parser can't read the
   `lab()`/`color-mix()` values theme variables resolve to on web), so the press highlight is
   black. Cosmetic, web-only; iOS is unaffected. Revisit if HeroUI adds web support.
-- **Password reset** ("forgot password") isn't built. The user put it in Phase 5, then, on 13
-  Nov, put Resend (an emailed code) off for later. Whether to build an admin-issued one-time
-  reset code meanwhile is undecided: ask before building a reset. Settle it before real accounts
-  move to TestFlight and production.
 - **Proof is links only** (the user's call, 14 Nov): no screenshot or file upload yet, though
   REQUIREMENTS.md still lists them. `verifications.proofStorageId` is kept, unused, for when
   uploads come.
-- **Before Phase 7 (found by the 14 Nov loose-ends review), to settle with the user:**
-  - _Production plan:_ the team uses the dev deployment today, which has `CADENCE_DEMO` on and
-    demo work spread over real people. Start production fresh, or carry dev data over without
-    the demo? How to run has no production section yet (`convex deploy`, JWT keys with `--prod`,
-    `seed --prod`, `features:rollUpStages --prod`, the Convex URL for the EAS and web builds;
-    never `CADENCE_DEMO` there).
-  - _Digest and reminder timing:_ the times are minute-precise team rules, but crons are fixed
-    in `crons.ts`: a frequent cron with a "sent today" record (a small table), or times limited
-    to whole hours.
-  - _Push setup:_ `expo-notifications` (and `expo-device`) are new packages (ask first); push
-    tokens need an EAS project id; the app scheme and bundle id (App identity, above) come
-    first; `users.pushToken` holds one device per person and must be cleared on sign-out and
-    deactivation.
-  - _Which events push:_ being named peer reviewer, a peer approval, a request taken back or
-    closed by Cadence; whether the digest's "reviews waiting on you" includes requests for more
-    time; Monday's "yesterday's log" (Sunday never counts: Friday instead?); overdue tasks
-    already in review or submitted.
-  - _Website layouts:_ My Tasks, Admin, the waiting page and Activity still use the phone layout
-    on a computer (the Board, Logs, feature page and task panel have their own).
-  - _Web hosting:_ `web.output: "single"` needs the host to send every path to `index.html`, so
-    links like `/tasks/…` open.
+- **Phase 7 decisions** (the user's answers, 14 Nov, from the loose-ends review):
+  - _App identity:_ "Cadence" on the phone, bundle ID `com.xolace.cadence`, scheme `cadence`
+    (set in `app.json`).
+  - _Production:_ a **fresh** Convex production deployment with real invites; the team signs up
+    again there. Dev stays the playground (demo data and all); never `CADENCE_DEMO` on prod. How
+    to run gets a production section (`convex deploy`, JWT keys with `--prod`, `seed --prod`,
+    the Convex URL for the EAS and web builds).
+  - _Digest and reminder times:_ **whole hours only** (the Team rules picker offers hours; one
+    hourly cron checks whose hour it is; no "sent" table).
+  - _Pushes:_ the spec's list (assigned; review or verification requested; verified or changes
+    requested; extension or proposal decided) **plus** being named a task's peer reviewer, "your
+    code was approved", a request for more time (to whoever decides it) and a new proposal (to
+    admins). Silent: a request taken back, or closed by Cadence.
+  - _8am digest:_ "waiting on you" counts everything (reviews and verifications, requests for
+    more time you decide, proposals for admins); Monday checks Friday's log; the overdue list
+    is tasks still in the owner's hands (not in review or submitted).
+  - _Setup:_ `expo-notifications` and `expo-device` approved (`bunx expo install`); an EAS
+    project; the website on **EAS Hosting** (`eas deploy`, which serves every path to the app).
+    `users.pushToken` holds one device per person, cleared on sign-out and deactivation.
+  - _Website layouts:_ My Tasks, Admin, the waiting page and Activity get website designs in
+    Phase 7 (ask the user for references per screen first).
+  - _Password reset:_ an **admin-issued one-time reset code**: an admin taps Reset password on
+    a person's People card and gets a code to hand over, like invite codes. No email (Resend
+    stays postponed).
 - **Phase numbers:** REQUIREMENTS.md numbers the build phases differently (its 5 and 6 are this
   file's 6 and 7, and it says v1 launches after its phase 6). This file's numbering is the one
   in use.

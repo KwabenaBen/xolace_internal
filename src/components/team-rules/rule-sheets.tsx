@@ -24,9 +24,9 @@ import {
   type Reviewer,
   type TimeKey,
 } from "./rules";
-import { TimePicker } from "./time-picker";
+import { HourPicker } from "./hour-picker";
 
-/** The morning digest's or the daily log reminder's time, on the time wheel. */
+/** The morning digest's or the daily log reminder's time, on the hour (a grid of the 24 hours). */
 export function TimeRuleSheet({
   settingKey,
   value,
@@ -42,7 +42,8 @@ export function TimeRuleSheet({
 }): JSX.Element {
   const setRule = useMutation(api.settings.set);
   const toast = useToast();
-  const [draft, setDraft] = useState(value);
+  // Times are whole hours; one saved with minutes (before that rule) starts at its hour.
+  const [draft, setDraft] = useState(() => `${value.slice(0, 2)}:00`);
   const { title, note } = TIME_RULES[settingKey];
   return (
     <SaveSheet
@@ -61,7 +62,7 @@ export function TimeRuleSheet({
         </Typography>
       }
     >
-      <TimePicker value={draft} onChange={setDraft} label={`${title} time`} />
+      <HourPicker value={draft} onChange={setDraft} label={`${title} time`} />
     </SaveSheet>
   );
 }

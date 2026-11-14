@@ -55,9 +55,9 @@ describe("role checks run on the server", () => {
     // The promoted user can now call admin-only functions.
     expect(await asMember.query(api.invites.list, {})).toHaveLength(1);
 
-    await asAdmin.mutation(api.settings.set, { key: "morningDigestTime", value: "07:30" });
+    await asAdmin.mutation(api.settings.set, { key: "morningDigestTime", value: "07:00" });
     const settings = await asMember.query(api.settings.list, {});
-    expect(settings.find((s) => s.key === "morningDigestTime")?.value).toBe("07:30");
+    expect(settings.find((s) => s.key === "morningDigestTime")?.value).toBe("07:00");
   });
 
   test("signed-out callers are rejected; users.me returns null", async () => {

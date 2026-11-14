@@ -6,7 +6,7 @@ import type { SettingKey, SettingValue } from "@convex/lib/validators";
 export type TeamRule = FunctionReturnType<typeof api.settings.list>[number];
 export type Person = FunctionReturnType<typeof api.users.list>[number];
 
-/** The two team times, each set with a time wheel (Team rules, and their rows on Settings). */
+/** The two team times, each a whole hour (Team rules, and their rows on Settings). */
 export type TimeKey = "morningDigestTime" | "dailyLogReminderTime";
 
 /** What each team time is for, shown on Team rules and in its sheet. */
@@ -33,20 +33,6 @@ export function clock(value: unknown): string {
   const h = Number(match[1]);
   const h12 = h % 12 === 0 ? 12 : h % 12;
   return `${h12}:${match[2]} ${h < 12 ? "AM" : "PM"}`;
-}
-
-/**
- * "08:00" ↔ a Date at that time today, in the phone's own zone: what the time wheel shows and
- * returns. Only the hours and minutes matter, so the phone's zone never shifts the team's time.
- */
-export function timeToDate(value: string): Date {
-  const match = TIME.exec(value);
-  const date = new Date();
-  date.setHours(match === null ? 8 : Number(match[1]), match === null ? 0 : Number(match[2]), 0, 0);
-  return date;
-}
-export function dateToTime(date: Date): string {
-  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
 
 /** "Africa/Accra · GMT" (the team's zone; GMT is named for the one Cadence counts dates in). */

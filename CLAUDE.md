@@ -77,8 +77,8 @@ src/components/          Shared UI (Screen, OfflineBanner, ErrorScreen (the sign
   team-rules/            Team rules: rules.ts (labels, "HH:mm" ↔ Date, who the reviewer is),
                          rule-row.tsx,
                          rule-sheets.tsx (TimeRuleSheet, ReviewerSheet, LateWindowSheet; the time
-                         sheet is also opened from the Settings rows), time-picker.tsx (iOS
-                         wheel / Android dialog; .web.tsx = browser time input)
+                         sheet is also opened from the Settings rows), hour-picker.tsx (a team
+                         time on the hour: a grid of the 24 hours, phone and web alike)
   auth/                  Signed-out UI: DotField (dots that spell "cadence"; dot-field.tsx = Skia,
                          dot-field.web.tsx = canvas, math in dot-formations.ts), DotWordmark,
                          AuthTextField, AuthFormScreen
@@ -355,7 +355,7 @@ Aliases: `@/…` → `src/…`, `@convex/…` → `convex/…` (e.g. `@convex/_g
   it; it rises over the page, which blurs (expo-blur) and dims; swipe down, a tap outside or back
   closes it with the same exit, then `onClose` unmounts it. Scrolling content goes in
   `SheetScrollView` (a swipe scrolls first, then moves the card); a control that is dragged
-  itself (the iOS time wheel) goes in `SheetNoSwipe`; content closes it with
+  itself (a wheel picker) goes in `SheetNoSwipe`; content closes it with
   `useSheet().close` and locks it with `setLocked(busy)` while saving. Ask "are you sure?"
   inside the sheet (`useSheetActions`), never with an `Alert` over it (iOS won't show an alert
   over a closing modal). Reduce Motion: fade; Reduce Transparency: plain dim.
@@ -496,7 +496,7 @@ UX, security) and write the findings up before moving on.
       `cadence-phase-3-settings-screen`. People page (team grid, editorial person cards, invites
       with codes to share, roles, deactivate) and every overlay as a swipe-to-close Sheet over a
       blurred page: `cadence-phase-3-peoplescreen`. Team rules page (admin task reviewer,
-      digest/reminder times on a time wheel, read-only time zone, late window) and the
+      digest/reminder times (a time wheel then; whole hours since Phase 7), read-only time zone, late window) and the
       Notifications / Daily log reminder time sheets: `cadence-phase-3-teamrulesscreen`.
       End-of-phase audit done 10 Nov (System audit doc, "Phase 3 audit" tab); fixes on
       `cadence-phase-3-audit`, also brought into `cadence-phase-4`. _Ticked 13 Nov: iPhone

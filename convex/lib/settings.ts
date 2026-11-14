@@ -28,13 +28,14 @@ export const SETTINGS: Record<SettingKey, SettingDefinition> = {
   morningDigestTime: {
     kind: "time",
     label: "Morning digest time",
-    description: "When the daily digest push goes out (HH:mm, team time zone).",
+    description: "When the daily digest push goes out (on the hour, HH:00, team time zone).",
     defaultValue: "08:00",
   },
   dailyLogReminderTime: {
     kind: "time",
     label: "Daily log reminder time",
-    description: "Weekday reminder for anyone whose log isn't in yet (HH:mm, team time zone).",
+    description:
+      "Weekday reminder for anyone whose log isn't in yet (on the hour, HH:00, team time zone).",
     defaultValue: "20:00",
   },
   timeZone: {
@@ -54,7 +55,9 @@ export const SETTINGS: Record<SettingKey, SettingDefinition> = {
 
 export const SETTING_KEYS = Object.keys(SETTINGS) as SettingKey[];
 
-const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+// Team times are whole hours (the user's call, 14 Nov): one hourly job sends the digest and the
+// reminder at the hour they're set to. A minute other than 00 is refused.
+const TIME_PATTERN = /^([01]\d|2[0-3]):00$/;
 const TIME_ZONE_PATTERN = /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)*$/;
 
 export function isUserRef(value: SettingValue): value is UserRef {
@@ -91,7 +94,14 @@ export function validateSettingValue(key: SettingKey, value: SettingValue): void
         : kind === "timeZone"
           ? typeof value === "string" && TIME_ZONE_PATTERN.test(value)
           : typeof value === "number" && Number.isFinite(value) && value >= 0;
-  if (!valid) throw appError("INVALID_ARGUMENT", `That isn't a valid value for "${label}".`);
+  if (!valid) {
+    throw appError(
+      "INVALID_ARGUMENT",
+      kind === "time"
+        ? `"${label}" is a whole hour, like 08:00.`
+        : `That isn't a valid value for "${label}".`
+    );
+  }
 }
 
 export async function getSettingDoc(

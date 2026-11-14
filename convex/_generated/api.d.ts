@@ -14,6 +14,7 @@ import type * as comments from "../comments.js";
 import type * as crons from "../crons.js";
 import type * as dailyLogs from "../dailyLogs.js";
 import type * as demo from "../demo.js";
+import type * as digest from "../digest.js";
 import type * as extensions from "../extensions.js";
 import type * as features from "../features.js";
 import type * as http from "../http.js";
@@ -55,6 +56,7 @@ declare const fullApi: ApiFromModules<{
   crons: typeof crons;
   dailyLogs: typeof dailyLogs;
   demo: typeof demo;
+  digest: typeof digest;
   extensions: typeof extensions;
   features: typeof features;
   http: typeof http;

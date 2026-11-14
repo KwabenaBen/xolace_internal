@@ -13,11 +13,11 @@ export type TimeKey = "morningDigestTime" | "dailyLogReminderTime";
 export const TIME_RULES: Record<TimeKey, { title: string; note: string }> = {
   morningDigestTime: {
     title: "Morning digest",
-    note: "One push a day: tasks due soon, overdue ones and reviews waiting. Pushes start in a later update.",
+    note: "One push a day: tasks due soon, overdue ones, everything waiting on you, and a missing log.",
   },
   dailyLogReminderTime: {
     title: "Daily log reminder",
-    note: "Weekdays, for anyone whose log isn't in yet. Reminders start in a later update.",
+    note: "Weekdays, a push for anyone whose log isn't in yet.",
   },
 };
 

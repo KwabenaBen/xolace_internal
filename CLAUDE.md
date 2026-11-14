@@ -172,6 +172,8 @@ convex/                  Backend (deployed by `bunx convex dev`)
   comments.ts            add (anyone; no edit/delete: part of the record)
   activity.ts            feed (paginated; invites hidden from members), forTask (a task's history)
   overdue.ts + crons.ts  flag: hourly job that sets tasks.overdueSince once a deadline passes
+  digest.ts              hourly (cron, a minute past each hour): the morning digest at its
+                         hour, the weekday log reminder at its (Team rules times are whole hours)
   dailyLogs.ts           save (your log for today; edits until the day ends), day (the team on
                          one date), range (one person's logs + missed days, ≤ 62 days),
                          linkableTasks; internal recordMissed (cron, hourly; last 2 days)
@@ -323,7 +325,11 @@ Aliases: `@/…` → `src/…`, `@convex/…` → `convex/…` (e.g. `@convex/_g
   (`pushNewPeople`: create, update, approveProposal); peer review requested; code approved or
   sent back; ready to verify (to `decidersOf`: the verifiers); verified or changes asked for; a
   request for more time (to its deciders) and its decision; a new proposal (to admins) and its
-  decision. Silent: a request taken back or closed by Cadence. Each carries `url: /tasks/<id>`,
+  decision. Silent: a request taken back or closed by Cadence. **Scheduled** (`digest.hourly`, a
+  minute past each hour): the morning digest at its hour (due in 48 h and overdue, only tasks in the
+  owner's hands; everything waiting on them; on weekdays a missing last-weekday log, Monday →
+  Friday; nothing to say, nothing sent) and the weekday log reminder at its (no log today; not
+  on the join day). Each carries `url` (`/tasks/<id>`, `/my-tasks`, `/logs/write`),
   which the app opens when it's tapped. Saving a token writes no activity entry (device
   plumbing, not team data). The phone needs the EAS project id (`extra.eas.projectId`) to get a
   token; without it nothing registers. iOS first.

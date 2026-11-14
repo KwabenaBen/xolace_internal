@@ -13,4 +13,9 @@ crons.cron("flag overdue tasks", "5 * * * *", internal.overdue.flag, {});
 // days someone was deactivated are judged from the activity log, not the clock).
 crons.cron("record missed daily logs", "10 * * * *", internal.dailyLogs.recordMissed, {});
 
+// Team times are whole hours (Team rules), so a minute past each hour this sends the morning
+// digest when it's the digest's hour and, on weekdays, the log reminder when it's the reminder's
+// (convex/digest.ts). Not at :00, the busiest minute on the clock.
+crons.cron("morning digest and log reminder", "1 * * * *", internal.digest.hourly, {});
+
 export default crons;

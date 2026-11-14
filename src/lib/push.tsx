@@ -11,7 +11,8 @@ import { api } from "@convex/_generated/api";
 /**
  * Pushes on the phone (Phase 7; the server sends them: convex/push.ts). Signed in and active,
  * the app asks once for permission, registers this phone's Expo push token, and opens what a push
- * is about when it's tapped (its `url`, e.g. /tasks/…), even from a cold start. iOS first (Android
+ * is about when it's tapped (its `url`: a task, My Tasks for the digest, today's log for the
+ * reminder), even from a cold start. iOS first (Android
  * needs a notification channel, later). A token needs the EAS project id (app.json →
  * extra.eas.projectId, set when the EAS project is created); without it, nothing registers.
  * Web: push.web.tsx (nothing to do).
@@ -36,6 +37,11 @@ function easProjectId(): string | undefined {
 
 // Pushes already opened, so the cold-start one isn't opened again on the next mount.
 const opened = new Set<string>();
+
+/** The pages a push may open: a task, My Tasks (the digest) or today's log (the reminder). */
+function opensInApp(url: string): boolean {
+  return /^\/tasks\/[A-Za-z0-9]+$/.test(url) || url === "/my-tasks" || url === "/logs/write";
+}
 
 /** Registers the phone and handles taps. Render once, inside the signed-in area. */
 export function PushRegistration(): null {
@@ -67,7 +73,7 @@ export function PushRegistration(): null {
       if (response === null) return;
       const id = response.notification.request.identifier;
       const url = response.notification.request.content.data?.url;
-      if (opened.has(id) || typeof url !== "string" || !url.startsWith("/tasks/")) return;
+      if (opened.has(id) || typeof url !== "string" || !opensInApp(url)) return;
       opened.add(id);
       router.push(url as Href);
     };

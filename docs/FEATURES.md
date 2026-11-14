@@ -72,7 +72,7 @@ flowchart LR
 ```
 
 A rejected task loops back to its owner with a reason; a code task then goes through peer review
-again. Everything here is built except notifications, which arrive in Phase 7.
+again. Everything here is built; the TestFlight build and the web deploy finish Phase 7.
 
 ### Step by step
 
@@ -123,11 +123,10 @@ last arrives in Phase 7.
     starts, **Internal testing** once every task is verified (back to In progress if that
     changes). An admin then taps **Mark as live** and it's **Shipped**, for good. A shipped
     feature takes no new work.
-11. **Notifications and release (Phase 7).** Instant pushes only for: a task assigned to you, a
-    review or verification request, a verified or changes-requested decision, and an extension or
-    proposal decision. An 8am GMT digest lists your tasks due within 48 hours, your overdue ones,
-    reviews waiting on you and whether yesterday's log is missing; an 8pm reminder comes if
-    today's log isn't in. Then a TestFlight build and a web deploy.
+11. **Notifications and release (Phase 7, being built).** Pushes for the moments that need you
+    (Pushes, under Behind the scenes, has the list); an 8am digest of your tasks due within 48
+    hours, your overdue ones, everything waiting on you and a missing log; an 8pm weekday reminder
+    if today's log isn't in. Then a TestFlight build and a web deploy.
 
 ### Whose move it is
 
@@ -617,8 +616,8 @@ rule as it was.
   joined yet, or it's the reviewer's own task as an admin), the other admins decide for each
   other, and a yellow note says so.
 - **Times.** The morning digest (8:00 AM) and the weekday daily log reminder (8:00 PM), each a
-  whole hour picked from a grid of the day's 24 hours (on the phone and the web alike). The
-  pushes themselves arrive later in Phase 7. The same times can be changed from their rows on
+  whole hour picked from a grid of the day's 24 hours (on the phone and the web alike). They
+  set when the pushes go out (see Pushes, below). The same times can be changed from their rows on
   Settings.
 - **Time zone.** Africa/Accra (GMT), shown but not changed (the server refuses too): deadlines
   and daily logs are counted in GMT.
@@ -668,6 +667,16 @@ A few things work without a screen of their own.
   nothing comes when a request is taken back. Signing out stops the pushes to that phone (one
   phone per person: signing in on another moves them there), and so does being deactivated. The
   website gets no pushes.
+
+  Two more come on a schedule, at the hours set in Team rules:
+  - **The morning digest** (8:00 AM), every day you have something on: "2 tasks due in the next
+    48 hours · 1 overdue · waiting on you: 1 review, 1 request · yesterday's log is missing".
+    Due and overdue count only tasks still in your hands; "waiting on you" counts code to review,
+    tasks to verify, requests for more time you decide and (admins) proposals; the log line is for
+    weekdays, and on Monday it's about Friday's log. Nothing to say, no digest. Tapping it opens
+    My Tasks.
+  - **The daily log reminder** (8:00 PM), on weekdays, if your log for today isn't in (not on the
+    day you joined). Tapping it opens today's log.
 
 - **Invites.** The four cofounders were invited when Cadence was set up. Each invite carries a
   role, a title and a one-time code, works once and expires after 14 days. The first codes come

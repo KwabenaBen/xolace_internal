@@ -51,8 +51,8 @@ export function useSettingsRows({ onEditTime }: { onEditTime: (key: TimeKey) => 
       onPress:
         isAdmin && settings !== undefined ? () => onEditTime("morningDigestTime") : undefined,
       hint: isAdmin
-        ? "Change the morning digest's time. Notifications arrive in a later update."
-        : "The morning digest's time. Notifications arrive in a later update.",
+        ? "Change the morning digest's time: one push with what's due, overdue and waiting on you."
+        : "The morning digest's time: one push with what's due, overdue and waiting on you.",
     },
     {
       title: "Daily log reminder",

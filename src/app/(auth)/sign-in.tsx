@@ -75,6 +75,13 @@ export default function SignInScreen(): JSX.Element {
         onSubmitEditing={handleSignIn}
       />
       <PillButton label="Sign in" onPress={handleSignIn} isLoading={isSubmitting} />
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => router.push("/reset-password")}
+        className="items-center py-2 active:opacity-70"
+      >
+        <Text className="text-sm font-semibold text-foreground">Forgot password?</Text>
+      </Pressable>
     </AuthFormScreen>
   );
 }

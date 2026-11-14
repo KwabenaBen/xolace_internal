@@ -10,8 +10,9 @@ import { loadUserDirectory, userSummaryValidator, type UserDirectory } from "./l
 
 /**
  * Reading the activity log (every change: who, what, when, before and after). Everyone sees it,
- * as everyone sees everything, except invite entries, which only admins see (only admins see
- * invites at all). The app turns each entry into a sentence (src/components/activity/).
+ * as everyone sees everything, except invite and password reset entries, which only admins see
+ * (only admins see invites at all). The app turns each entry into a sentence
+ * (src/components/activity/).
  */
 
 const activityItemValidator = v.object({
@@ -113,9 +114,16 @@ export const feed = query({
             .withIndex("by_actorId", (q) => q.eq("actorId", actorId))
             .order("desc")
         : ctx.db.query("activity").order("desc");
+    // Invites and password resets are admins' business (convex/passwords.ts).
     const visible = isAdmin(user)
       ? ordered
-      : ordered.filter((q) => q.neq(q.field("entityType"), "invite"));
+      : ordered.filter((q) =>
+          q.and(
+            q.neq(q.field("entityType"), "invite"),
+            q.neq(q.field("action"), "user.password_reset_issued"),
+            q.neq(q.field("action"), "user.password_reset")
+          )
+        );
     const result = await visible.paginate(paginationOpts);
     const lookups = await newLookups(ctx);
     const page = [];

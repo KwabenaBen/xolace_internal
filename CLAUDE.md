@@ -29,7 +29,8 @@ it in step when asked).
 ```
 src/app/                 Expo Router routes
   _layout.tsx            Providers, offline banner, auth gate (Stack.Protected)
-  (auth)/                welcome → sign-in / sign-up (signed-out only)
+  (auth)/                welcome → sign-in / sign-up / reset-password (Forgot password?: email,
+                         an admin's reset code, a new password) (signed-out only)
   (app)/_layout.tsx      Stack: loads the user, then (tabs) + pages + modal forms
   (app)/(tabs)/          Tabs: Board (index), My Tasks, Logs, Settings, Admin (admins only)
   (app)/settings/        Pages under Settings: account (profile + sign out), people/index (the
@@ -71,7 +72,8 @@ src/components/          Shared UI (Screen, OfflineBanner, ErrorScreen (the sign
                          initials), person-card.tsx (the editorial card, in a Sheet),
                          stickers.tsx (SVG stickers + pen marks), person-actions.ts /
                          invite-actions.ts (what an admin can do, mirroring the server's rules),
-                         invite-form.tsx + invite-ticket.tsx
+                         invite-form.tsx + invite-ticket.tsx, reset-code-sheet.tsx (a reset code
+                         just issued, shown once, with Share / Copy)
   team-rules/            Team rules: rules.ts (labels, "HH:mm" ↔ Date, who the reviewer is),
                          rule-row.tsx,
                          rule-sheets.tsx (TimeRuleSheet, ReviewerSheet, LateWindowSheet; the time
@@ -148,6 +150,9 @@ convex/                  Backend (deployed by `bunx convex dev`)
                          inactive gate
   users.ts invites.ts settings.ts   Public functions (invites: list, create, renew (new code),
                          revoke; internal newCode for the CLI)
+  passwords.ts           issueResetCode (admin: a one-time reset code for someone else),
+                         resetWithCode (signed out: email + code + new password; signs them out
+                         everywhere), internal newResetCode (CLI)
   features.ts            list, get, create, update, markShipped (admin; from Internal testing);
                          internal rollUpStages (CLI, once per deployment)
   reviews.ts             requestPeerReview + submit + withdraw (owner), decidePeerReview (the
@@ -223,6 +228,17 @@ Aliases: `@/…` → `src/…`, `@convex/…` → `convex/…` (e.g. `@convex/_g
   set `AUTH_LOG_LEVEL=DEBUG` on prod (the library would log the sign-up profile, code included).
   Deactivating someone ends every session they had (newest first; the rest by
   `users.finishSigningOut`). The team time zone can't be changed from the app (dates are GMT).
+- **Password reset** (Phase 7, the user's call: no email): an admin issues a one-time code
+  (`passwords.issueResetCode`: not for themselves, a deactivated person, or someone who never
+  signed up); only its SHA-256 is stored (`passwordResets`), one live code per person, valid
+  `RESET_CODE.hours` (24) with `RESET_CODE.attempts` (5) wrong tries. `resetWithCode` is the one
+  public function besides sign-in with no caller to check (the code is the proof): it counts a
+  wrong try in `useResetCode` by returning null rather than throwing (a throw would roll the
+  count back), refuses every failure with the same `RESET_REJECTED_MESSAGE`, sets the password
+  with Convex Auth's `modifyAccountCredentials` (which skips `validatePasswordRequirements`, so
+  the length is checked here) and ends every session (`revokeUserSessions`). Activity entries
+  (`user.password_reset_issued`, `user.password_reset`) never hold the code and only admins see
+  them (`activity.feed`). CLI fallback: `passwords:newResetCode`.
   The repos are public: never commit secrets, real emails or deployment names/URLs.
 - **Ids from URLs:** queries that take an id from a route (`tasks.get`, `features.get`) accept
   `v.string()` and use `ctx.db.normalizeId`, returning null for a bad id instead of throwing.
@@ -433,6 +449,9 @@ UX, security) and write the findings up before moving on.
    invite's **one-time code**: send each person theirs (codes expire after 14 days). A pending
    invite without a code (made before codes existed), or a lost/expired code:
    `bunx convex run invites:newCode "{email:'coo@example.com'}"`, or New code on Settings → People.
+   A forgotten password when no admin can sign in to issue a reset code:
+   `bunx convex run passwords:newResetCode "{email:'coo@example.com'}"` (prints a one-time code
+   for Forgot password? on the sign-in screen; otherwise an admin uses Reset password on People).
 5. Optional, **dev only**: demo data so the Board has something to show. Switch it on for the
    dev deployment once: `bunx convex env set CADENCE_DEMO on` (never on prod; without it both
    commands refuse). Then `bunx convex run demo:seed` (3 demo people with `@demo.cadence.test`

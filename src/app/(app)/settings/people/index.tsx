@@ -13,6 +13,7 @@ import { hasLiveCode, inviteActions } from "@/components/people/invite-actions";
 import { ListRow } from "@/components/people/list-row";
 import { PersonCard } from "@/components/people/person-card";
 import { personActions } from "@/components/people/person-actions";
+import { ResetCodeSheet, type IssuedResetCode } from "@/components/people/reset-code-sheet";
 import { TeamGrid } from "@/components/people/team-grid";
 import { ActionSheet } from "@/components/ui/action-sheet";
 import { useToast } from "@/components/ui/toast";
@@ -54,10 +55,13 @@ export default function PeopleScreen(): JSX.Element {
   const setActive = useMutation(api.users.setActive);
   const renew = useMutation(api.invites.renew);
   const revoke = useMutation(api.invites.revoke);
+  const issueResetCode = useMutation(api.passwords.issueResetCode);
   const toast = useToast();
   const [open, setOpen] = useState<Open>(null);
   // Whose logs to open once their card has closed ("Daily logs" on the card).
   const logsAfterClose = useRef<Id<"users"> | null>(null);
+  // A reset code just issued from a card: shown once that card has closed (one sheet at a time).
+  const [issuedReset, setIssuedReset] = useState<IssuedResetCode | null>(null);
 
   const invite = isAdmin ? (
     <RoundButton
@@ -101,6 +105,10 @@ export default function PeopleScreen(): JSX.Element {
           setActive: async (isActive) => {
             await setActive({ userId: person._id, isActive });
             toast(`${person.name} ${isActive ? "reactivated" : "deactivated and signed out"}`);
+          },
+          resetPassword: async () => {
+            const { code } = await issueResetCode({ userId: person._id });
+            setIssuedReset({ name: person.name, email: person.email, code });
           },
         })
       : [];
@@ -246,6 +254,11 @@ export default function PeopleScreen(): JSX.Element {
             }
           }}
         />
+      ) : null}
+
+      {/* "Reset password": the code, once the card that issued it has gone. */}
+      {issuedReset !== null && openPerson === undefined ? (
+        <ResetCodeSheet issued={issuedReset} onClose={() => setIssuedReset(null)} />
       ) : null}
 
       {openInvite !== undefined ? (

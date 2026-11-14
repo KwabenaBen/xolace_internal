@@ -40,3 +40,16 @@ export const INVITE_DAYS = 14;
  */
 export const INVITE_REJECTED_MESSAGE =
   "We couldn't create your account. Check your email and invite code, or ask an admin for a new code.";
+
+/**
+ * Password reset codes (convex/passwords.ts): an admin issues one, the person uses it once, with
+ * a new password, within `hours`; `attempts` wrong tries end it.
+ */
+export const RESET_CODE = { hours: 24, attempts: 5 } as const;
+
+/**
+ * The one message for every failed reset: unknown or deactivated email, no code, a wrong, used or
+ * expired code. One message means the reset screen never reveals who has an account.
+ */
+export const RESET_REJECTED_MESSAGE =
+  "That reset code doesn't work. Check your email and the code, or ask an admin for a new one.";

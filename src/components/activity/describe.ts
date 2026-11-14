@@ -268,6 +268,11 @@ export function describeActivity(
       return plain(`deactivated ${item.person?.name ?? "someone"}`);
     case "user.reactivated":
       return plain(`reactivated ${item.person?.name ?? "someone"}`);
+    // Admins only (the feed hides these from members); never the code itself.
+    case "user.password_reset_issued":
+      return plain(`gave ${item.person?.name ?? "someone"} a password reset code`);
+    case "user.password_reset":
+      return plain("reset their password with a code");
     case "invite.created":
       return plain(
         `invited ${text(after.email) ?? "someone"}${text(after.title) ? ` as ${String(after.title)}` : ""}`

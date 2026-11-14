@@ -33,6 +33,7 @@ import type * as lib_tasks from "../lib/tasks.js";
 import type * as lib_validators from "../lib/validators.js";
 import type * as lib_views from "../lib/views.js";
 import type * as overdue from "../overdue.js";
+import type * as passwords from "../passwords.js";
 import type * as reviews from "../reviews.js";
 import type * as seed from "../seed.js";
 import type * as settings from "../settings.js";
@@ -71,6 +72,7 @@ declare const fullApi: ApiFromModules<{
   "lib/validators": typeof lib_validators;
   "lib/views": typeof lib_views;
   overdue: typeof overdue;
+  passwords: typeof passwords;
   reviews: typeof reviews;
   seed: typeof seed;
   settings: typeof settings;

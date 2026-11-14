@@ -1,12 +1,14 @@
 import type { Id } from "@convex/_generated/dataModel";
+import { RESET_CODE } from "@convex/lib/constants";
 import type { Role } from "@convex/lib/validators";
 
 import type { SheetAction } from "@/components/ui/action-sheet";
 
 /**
  * What an admin can do to `person` from the People page, each asking first. It mirrors the
- * server's rules (convex/users.ts) so the sheet never offers what would be refused: nobody
- * deactivates themselves, and the last active admin stays an admin. Empty when there's nothing.
+ * server's rules (convex/users.ts, convex/passwords.ts) so the sheet never offers what would be
+ * refused: nobody deactivates themselves or resets their own password, and the last active admin
+ * stays an admin. Empty when there's nothing.
  */
 export function personActions({
   person,
@@ -15,6 +17,7 @@ export function personActions({
   isReviewer,
   setRole,
   setActive,
+  resetPassword,
 }: {
   person: { _id: Id<"users">; name: string; role: Role; isActive: boolean };
   myId: Id<"users">;
@@ -23,6 +26,8 @@ export function personActions({
   isReviewer: boolean;
   setRole: (role: Role) => Promise<void>;
   setActive: (isActive: boolean) => Promise<void>;
+  /** Issues a one-time reset code (passwords.issueResetCode); the page shows it once the card has closed. */
+  resetPassword: () => Promise<void>;
 }): SheetAction[] {
   const first = person.name.trim().split(/\s+/)[0] ?? person.name;
   const isMe = person._id === myId;
@@ -46,6 +51,19 @@ export function personActions({
   if (person.role === "admin" && activeAdmins <= 1) return [];
 
   const actions: SheetAction[] = [];
+  if (!isMe) {
+    actions.push({
+      key: "reset-password",
+      label: "Reset password",
+      description: "A one-time code for them to set a new password.",
+      confirm: {
+        title: `Reset ${first}'s password?`,
+        message: `You'll get a one-time code to give ${first}. They tap Forgot password? on the sign-in screen and enter it with a new password, and they're signed out everywhere. The code works once, for ${RESET_CODE.hours} hours.`,
+        label: "Get a code",
+      },
+      run: resetPassword,
+    });
+  }
   if (person.role === "member") {
     actions.push({
       key: "make-admin",

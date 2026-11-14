@@ -176,7 +176,11 @@ Cadence is invite-only: only an email address the admin has invited can create a
   "cadence" and dissolves again. Two buttons: **Sign in** and **I have an invite**. With Reduce
   Motion on, the word simply shows.
 - **Sign in.** Email and password. Wrong details show "That email and password don't match an
-  account."
+  account." **Forgot password?** opens **Reset password**: your email, the one-time **reset
+  code** an admin gave you, and a new password (at least 8 characters). It signs you out on every
+  other device and signs you in with the new password. The code works once, within 24 hours, and
+  five wrong tries end it; anything that doesn't match (an unknown email, a wrong, used or expired
+  code) gets the same reply, so nobody can find out who has an account by trying addresses.
 - **Join Cadence** (I have an invite). Your name, the email your invite was sent to, the
   **invite code** that came with it (e.g. K7PQ-3MX9; capitals, spaces and the dash don't
   matter) and a password of at least 8 characters. You get the role and title from your invite.
@@ -185,8 +189,8 @@ Cadence is invite-only: only an email address the admin has invited can create a
   "We couldn't create your account. Check your email and invite code, or ask an admin for a new
   code." That way nobody can find out who has been invited by trying addresses.
 - **Passwords.** There is no default password. Everyone picks their own, and it is stored
-  scrambled, so nobody, admins and developers included, can read it. A forgotten-password reset
-  is not built yet.
+  scrambled, so nobody, admins and developers included, can read it. Forgot it? An admin gives
+  you a reset code (People, your card, **Reset password**); there's no email.
 - **Deactivated accounts.** When an admin deactivates someone, they are signed out on every
   device, can't sign back in, and the app explains why.
 - **Staying signed in.** On iPhone your session is kept in the Keychain; on the web, in the
@@ -222,7 +226,7 @@ the person's avatar ("Kofi asked for more time on Payments API spike: until Fri 
 change)"), with what they wrote under it: comments as bubbles, notes and reasons as quotes.
 Cadence's own entries (a task flagged overdue) have a yellow clock instead of an avatar. The chips
 at the top show one person's activity only; tap an entry about a task or a feature to open it.
-It loads 30 at a time (**Show older**). Everyone sees it, but entries about invites only reach
+It loads 30 at a time (**Show older**). Everyone sees it, but entries about invites and password resets only reach
 admins.
 
 ### The pit stop
@@ -569,11 +573,14 @@ Settings → People is the team, after a "pick an expert" design: a dark panel o
   envelope, a heart on your own card, a green stamp if they're the admin task reviewer), then
   "Kofi is a MEMBER" with the role underlined in pen and their title circled, when they joined,
   their email and time zone, and **Daily logs** (their logs and missed weekdays; it closes the
-  card and opens them). Admins see their options beneath: **Make admin** / **Make member**,
-  **Deactivate** / **Reactivate**. Each asks first, inside the card, and says what will happen
-  (e.g. a deactivated person is signed out everywhere; if they're the admin task reviewer, choose
-  someone else in Team rules). The page never offers what the server would refuse: nobody can
-  deactivate themselves, and the last active admin stays an admin.
+  card and opens them). Admins see their options beneath: **Reset password**, **Make admin** /
+  **Make member**, **Deactivate** / **Reactivate**. Each asks first, inside the card, and says what
+  will happen (e.g. a deactivated person is signed out everywhere; if they're the admin task
+  reviewer, choose someone else in Team rules). **Reset password** then shows a one-time code
+  once, with **Share code** (on the web **Copy code**): give it to them for Forgot password? on
+  the sign-in screen. Only a scrambled copy is kept, so a lost code means resetting again (a new
+  code replaces the old). The page never offers what the server would refuse: nobody can
+  deactivate themselves or reset their own password, and the last active admin stays an admin.
 - **Waiting to join** (admins only). Each pending invite as a row: the email, its code (or "No
   code yet" / "Code expired", with a yellow dot) and until when the code works. Tap one for
   **Share code** (the phone's share sheet: Messages, mail, WhatsApp; on the web **Copy invite**,

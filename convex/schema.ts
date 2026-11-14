@@ -207,6 +207,18 @@ export default defineSchema({
     usedBy: v.optional(v.id("users")),
   }).index("by_email", ["email"]),
 
+  // Password reset codes an admin issued (convex/passwords.ts). Only a hash of the code is kept;
+  // a code works once, before `expiresAt`, and `attempts` wrong tries end it. Issuing a new one
+  // removes the person's unused ones. The activity log holds the record, never the code.
+  passwordResets: defineTable({
+    userId: v.id("users"),
+    codeHash: v.string(), // SHA-256 hex of the normalised code
+    issuedBy: v.optional(v.id("users")), // unset when issued from the CLI
+    expiresAt: v.number(),
+    attempts: v.number(),
+    usedAt: v.optional(v.number()),
+  }).index("by_userId", ["userId"]),
+
   settings: defineTable({
     key: settingKeyValidator,
     value: settingValueValidator,

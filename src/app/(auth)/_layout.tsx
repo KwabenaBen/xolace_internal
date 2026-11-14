@@ -12,6 +12,7 @@ export default function AuthLayout(): JSX.Element {
       <Stack.Screen name="welcome" options={{ title: "Welcome" }} />
       <Stack.Screen name="sign-in" options={{ title: "Sign in" }} />
       <Stack.Screen name="sign-up" options={{ title: "Join Cadence" }} />
+      <Stack.Screen name="reset-password" options={{ title: "Reset password" }} />
     </Stack>
   );
 }

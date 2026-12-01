@@ -569,6 +569,46 @@ side panel over the page.
   website window the banner's line and the cards' drawings get a little smaller. Below 1,000
   pixels it's the phone's tab.
 
+### Admin on a computer
+
+On a computer the Admin tab is a page built from three designs the team picked on Pinterest (a
+workforce dashboard called PulseTrack, an HR dashboard called Crextio and a Salesforce customer
+page). It has everything the phone's Admin tab has, plus an overview of the team's work. Tasks
+open in the side panel over the page; features open their page.
+
+- **The top** shows the date, **ADMIN** in big bold capitals with **New feature** beside it, and
+  big numbers: how many tasks are waiting to be verified, requests for more time, proposals, and
+  features ready to go live. Clicking one of the first three shows only that kind in the queue. A
+  soft yellow and blue glow sits behind the top of the page.
+- **Work in flight** is one row of pills showing where the tasks of the features in the works
+  stand: to do, in progress (changes asked for count here), in review (peer review or submitted),
+  blocked and verified (striped). Each pill is as long as its share, with its count (and its
+  percentage when it's a fifth or more).
+- **Waiting for you** is one queue of everything waiting for your decision, longest waiting first:
+  tasks to verify, requests for more time that are yours to decide, and the team's proposals.
+  Chips with coloured dots filter it (the highlight slides between them). Each card shows who
+  asked (avatar, name, title, when), the task, its feature or the dates asked for, a status (a
+  request says whether approving it **would be late** under the late rule, or keep it on time)
+  and a liquid **Verify**, **Decide** or **Review** button. The longest waiting is lime. Each
+  opens the task, where the decision is made.
+- **Features by stage** lists Planned, In progress, Internal testing and Shipped as rows, each a
+  little narrower than the one above (a funnel), with its count. Click a stage to open it: its
+  features with their owners, when they're due (late in red), a progress bar and how many tasks
+  are verified. In progress starts open.
+- **Going live** is the dark card: how many of the features in the works are ready ("1/4"), then
+  each, closest to live first. Ready ones (every task verified) have a yellow tick and say to
+  mark them as live; the rest show how many tasks are verified. Each opens the feature page,
+  where **Mark as live** is. It lists five; the rest are on the Board.
+- **Your card** shows your avatar, name, title and the Admin tag, with round shortcuts to
+  **Invite someone**, **People**, **Team rules** and **Activity**; the line under them names the
+  one you point at.
+- **Team rules** lists who verifies the admins' tasks (marked "invited" or "deactivated" when
+  they can't verify yet), the morning digest and log reminder times, the late window for more time and the time zone, each with a button that opens Team
+  rules (the time zone has a lock: it can't be changed).
+- **Window sizes:** from 1,400 pixels the queue and stages sit beside a column with Going live,
+  your card and Team rules; narrower, those three sit side by side under the stages (wrapping
+  when there isn't room). Below 1,000 pixels it's the phone's tab.
+
 ## Logs
 
 Everyone writes a short log each weekday; weekends are optional. Everyone can read everyone's

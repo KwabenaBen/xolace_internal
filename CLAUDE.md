@@ -138,7 +138,12 @@ src/components/          Shared UI (Screen, OfflineBanner, ErrorScreen (the sign
                          Tasks, after the Filko, VOXIE and calendar.me pins: web-my-tasks.tsx,
                          my-tasks-data.ts (the headline, up next, waiting items, filters, calendar
                          maths), my-tasks-hero.tsx, waiting-cards.tsx, assigned-list.tsx,
-                         deadline-calendar.tsx, my-proposals.tsx, working-on-bar.tsx),
+                         deadline-calendar.tsx, my-proposals.tsx, working-on-bar.tsx), admin/
+                         (the computer's Admin, after the PulseTrack, Crextio and Salesforce pins:
+                         web-admin.tsx, admin-data.ts (the queue, work in flight, stages, going
+                         live), admin-header.tsx (title, numbers, the glow), work-in-flight.tsx,
+                         decision-queue.tsx, stage-funnel.tsx, going-live-card.tsx,
+                         admin-cards.tsx (your card, team rules)),
                          use-hover.ts, board/ (the computer's Board, after the
                          "Learnify" Pinterest dashboard: web-board.tsx, board-header.tsx (search),
                          feature-card.tsx, coming-up-table.tsx, next-up-card.tsx, glance-card.tsx,
@@ -417,7 +422,7 @@ Aliases: `@/…` → `src/…`, `@convex/…` → `convex/…` (e.g. `@convex/_g
   unchanged): `(app)/_layout.tsx` puts the `Sidebar` beside the stack and hides the tab bar; form
   screens open as dialogs (`Screen`'s `dialogTitle`; `transparentModal` keeps the page visible);
   a `Sheet` becomes a centred dialog; the Board route renders `WebBoard`, the My Tasks route
-  `WebMyTasks`, the feature route `WebFeature`, and the task route (also a `transparentModal`
+  `WebMyTasks`, the Admin route `WebAdmin`, the feature route `WebFeature`, and the task route (also a `transparentModal`
   there) `WebTaskPanel`, a side panel over the page it was opened from. A list of many small
   pieces (a calendar's days, table rows) reads `usePageColors()` once and passes the colours down:
   the hook reads 16 CSS variables, which adds up across 40 cells. The sidebar keeps a 64 px strip in the layout and slides open
@@ -616,7 +621,9 @@ UX, security) and write the findings up before moving on.
     `users.pushToken` holds one device per person, cleared on sign-out and deactivation.
   - _Website layouts:_ My Tasks, Admin, the waiting page and Activity get website designs in
     Phase 7 (ask the user for references per screen first). My Tasks: built 1 Dec on
-    `cadence-phase-7-mytasksscreen` from the user's Filko, VOXIE and calendar.me pins.
+    `cadence-phase-7-mytasksscreen` from the user's Filko, VOXIE and calendar.me pins. Admin:
+    built 1 Dec on `cadence-phase-7-adminscreen` (stacked on it) from their PulseTrack, Crextio
+    and Salesforce pins.
   - _Password reset:_ an **admin-issued one-time reset code**: an admin taps Reset password on
     a person's People card and gets a code to hand over, like invite codes. No email (Resend
     stays postponed).

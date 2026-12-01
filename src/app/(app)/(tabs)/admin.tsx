@@ -11,15 +11,26 @@ import { ExtensionRow } from "@/components/task/extension-row";
 import { SectionTitle } from "@/components/ui/panel";
 import { FeatureStatusPill, TaskRow } from "@/components/ui/task-row";
 import { fonts, usePageColors } from "@/components/ui/theme";
+import { WebAdmin } from "@/components/web/admin/web-admin";
+import { useIsDesktop } from "@/lib/use-desktop";
 import { useNow } from "@/lib/use-now";
 
 /**
- * The Admin tab, shown to admins only (every admin action is also checked on the server):
- * submissions to verify, features ready to go live (every task verified: Mark as live is on the
- * feature's page), requests for more time that are theirs to decide, the team's task proposals
- * waiting for review, and New feature. Invites and the team live in Settings → People.
+ * The Admin tab, shown to admins only (every admin action is also checked on the server). On a
+ * wide browser window it's the website layout's page (src/components/web/admin/); on phones,
+ * this screen.
  */
 export default function AdminScreen(): JSX.Element {
+  return useIsDesktop() ? <WebAdmin /> : <PhoneAdmin />;
+}
+
+/**
+ * The Admin tab on the phone: submissions to verify, features ready to go live (every task
+ * verified: Mark as live is on the feature's page), requests for more time that are theirs to
+ * decide, the team's task proposals waiting for review, and New feature. Invites and the team
+ * live in Settings → People.
+ */
+function PhoneAdmin(): JSX.Element {
   const router = useRouter();
   const proposals = useQuery(api.tasks.proposals);
   const extensions = useQuery(api.extensions.pending);

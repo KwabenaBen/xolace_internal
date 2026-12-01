@@ -170,7 +170,8 @@ export function SlidingTabs<T extends string>({
   label,
   variant = "segmented",
 }: {
-  tabs: { value: T; label: string; count?: number }[];
+  /** Each tab's words, count and (pills only) a coloured dot before the words. */
+  tabs: { value: T; label: string; count?: number; dot?: string }[];
   value: T;
   onChange: (value: T) => void;
   /** What the tabs choose, for screen readers. */
@@ -251,6 +252,7 @@ export function SlidingTabs<T extends string>({
           key={tab.value}
           label={tab.label}
           count={tab.count}
+          dot={tab.dot}
           pill={pills}
           selected={tab.value === value}
           onPress={() => onChange(tab.value)}
@@ -273,6 +275,7 @@ export function SlidingTabs<T extends string>({
 function Tab({
   label,
   count,
+  dot,
   pill,
   selected,
   onPress,
@@ -281,6 +284,7 @@ function Tab({
 }: {
   label: string;
   count?: number;
+  dot?: string;
   pill: boolean;
   selected: boolean;
   onPress: () => void;
@@ -332,6 +336,19 @@ function Tab({
         ...(pill ? { borderRadius: 999, borderWidth: 1, borderColor: first.border } : {}),
       }}
     >
+      {dot !== undefined ? (
+        // A thin ring keeps a light dot (yellow) visible on the highlight in dark mode.
+        <View
+          style={{
+            width: 8,
+            height: 8,
+            borderRadius: 4,
+            backgroundColor: dot,
+            borderWidth: 1,
+            borderColor: "rgba(17,17,17,0.25)",
+          }}
+        />
+      ) : null}
       <Text ref={words} style={{ ...webType.small, fontWeight: "600", color: first.words }}>
         {label}
       </Text>

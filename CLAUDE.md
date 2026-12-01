@@ -645,16 +645,16 @@ UX, security) and write the findings up before moving on.
     project; the website on **EAS Hosting** (`eas deploy`, which serves every path to the app).
     `users.pushToken` holds one device per person, cleared on sign-out and deactivation.
   - _Website layouts:_ My Tasks, Admin, the waiting page and Activity get website designs in
-    Phase 7 (ask the user for references per screen first). My Tasks: built 1 Dec on
-    `cadence-phase-7-mytasksscreen` from the user's Filko, VOXIE and calendar.me pins. Admin:
-    built 1 Dec on `cadence-phase-7-adminscreen` (stacked on it) from their PulseTrack, Crextio
-    and Salesforce pins. Activity: built 1 Dec on `cadence-phase-7-activityscreen` (stacked on
-    Admin) from their Tasktally and Activity Log pins, plus "new since you last looked" (the
-    sidebar count), a "N new" pill, About me and last active (their asks after the mockup). The
-    Board lists (waiting page included): built 1 Dec on `cadence-phase-7-boardlistsscreen` from
-    the Board's own Learnify pin (the user's choice, no new references). The Settings group
-    (Settings, People, Team rules, Account): built 1 Dec on `cadence-phase-7-settingsscreen` from
-    the phone's own Clay Relight and People designs (the user's choice).
+    Phase 7 (ask the user for references per screen first). All built 1 Dec, one commit each on
+    its own screen branch, stacked; `cadence-phase-7` was then fast-forwarded to hold them all
+    and the screen branches were deleted (the user's call). My Tasks (`daba36c`): from the
+    user's Filko, VOXIE and calendar.me pins. Admin (`c95f391`): from their PulseTrack, Crextio
+    and Salesforce pins. Activity (`e63a1c8`): from their Tasktally and Activity Log pins, plus
+    "new since you last looked" (the sidebar count), a "N new" pill, About me and last active
+    (their asks after the mockup). The Board lists, waiting page included (`729f702`): from the
+    Board's own Learnify pin (the user's choice, no new references). The Settings group
+    (Settings, People, Team rules, Account; `6116f4a`): from the phone's own Clay Relight and
+    People designs (the user's choice).
   - _Password reset:_ an **admin-issued one-time reset code**: an admin taps Reset password on
     a person's People card and gets a code to hand over, like invite codes. No email (Resend
     stays postponed).

@@ -67,14 +67,18 @@ src/components/          Shared UI (Screen, OfflineBanner, ErrorScreen (the sign
   settings/              The Settings tab: ClayRelightSettings.tsx (Native Cook's "Clay Relight
                          Settings": a Skia ray-marched clay scene relit from noon to night by the
                          Dark mode switch, crs-hero-shader.ts / crs-icon-shader.ts / crs-motion.ts /
-                         crs-theme.ts; .web.tsx = flat version without Skia), use-settings-rows.ts
-  people/                The People page: team-grid.tsx, list-row.tsx, avatar.tsx (pastel
+                         crs-theme.ts; .web.tsx = flat version without Skia), use-settings-rows.ts,
+                         use-sign-out.ts (signing out; phone and website)
+  people/                The People page (use-people-page.tsx: its data, actions and sheets, shared
+                         by the phone's page and the website's): team-grid.tsx, list-row.tsx, avatar.tsx (pastel
                          initials), person-card.tsx (the editorial card, in a Sheet),
                          stickers.tsx (SVG stickers + pen marks), person-actions.ts /
                          invite-actions.ts (what an admin can do, mirroring the server's rules),
                          invite-form.tsx + invite-ticket.tsx, reset-code-sheet.tsx (a reset code
                          just issued, shown once, with Share / Copy)
   team-rules/            Team rules: rules.ts (labels, "HH:mm" ↔ Date, who the reviewer is),
+                         use-team-rules.tsx (the rules, the reviewer in words, the sheet that
+                         changes one; phone and website),
                          rule-row.tsx,
                          rule-sheets.tsx (TimeRuleSheet, ReviewerSheet, LateWindowSheet; the time
                          sheet is also opened from the Settings rows), hour-picker.tsx (a team
@@ -156,7 +160,11 @@ src/components/          Shared UI (Screen, OfflineBanner, ErrorScreen (the sign
                          days, the spotlight, who has what), feature-group.tsx (a pastel card
                          of task rows), side-cards.tsx (SpotlightCard, HowLateCard,
                          NextDaysCard, WaitingKindsCard), list-cards.tsx (RequestCard,
-                         EmptyCard)),
+                         EmptyCard)), settings/ (the computer's Settings, People, Team rules and
+                         Account, from the phone's Clay Relight and People designs:
+                         settings-frame.tsx (WebSettingsFrame: the relit Dark mode card and the
+                         sections, or pills under 1180 px), relight-card.tsx, settings-parts.tsx,
+                         web-reminders.tsx, web-people.tsx, web-team-rules.tsx, web-account.tsx),
                          use-hover.ts, board/ (the computer's Board, after the
                          "Learnify" Pinterest dashboard: web-board.tsx, board-header.tsx (search),
                          feature-card.tsx, coming-up-table.tsx, next-up-card.tsx, glance-card.tsx,
@@ -438,7 +446,8 @@ Aliases: `@/…` → `src/…`, `@convex/…` → `convex/…` (e.g. `@convex/_g
   unchanged): `(app)/_layout.tsx` puts the `Sidebar` beside the stack and hides the tab bar; form
   screens open as dialogs (`Screen`'s `dialogTitle`; `transparentModal` keeps the page visible);
   a `Sheet` becomes a centred dialog; the Board route renders `WebBoard`, the My Tasks route
-  `WebMyTasks`, the Admin route `WebAdmin`, the Activity route `WebActivity`, the Board lists route (`board/[view]`) `WebBoardList`, the feature route `WebFeature`, and the task route (also a `transparentModal`
+  `WebMyTasks`, the Admin route `WebAdmin`, the Activity route `WebActivity`, the Board lists route (`board/[view]`) `WebBoardList`, the Settings tab `WebReminders` and
+  its pages `WebPeople`, `WebTeamRules`, `WebAccount` (one frame, `WebSettingsFrame`), the feature route `WebFeature`, and the task route (also a `transparentModal`
   there) `WebTaskPanel`, a side panel over the page it was opened from. A list of many small
   pieces (a calendar's days, table rows) reads `usePageColors()` once and passes the colours down:
   the hook reads 16 CSS variables, which adds up across 40 cells. The sidebar keeps a 64 px strip in the layout and slides open
@@ -643,7 +652,9 @@ UX, security) and write the findings up before moving on.
     Admin) from their Tasktally and Activity Log pins, plus "new since you last looked" (the
     sidebar count), a "N new" pill, About me and last active (their asks after the mockup). The
     Board lists (waiting page included): built 1 Dec on `cadence-phase-7-boardlistsscreen` from
-    the Board's own Learnify pin (the user's choice, no new references).
+    the Board's own Learnify pin (the user's choice, no new references). The Settings group
+    (Settings, People, Team rules, Account): built 1 Dec on `cadence-phase-7-settingsscreen` from
+    the phone's own Clay Relight and People designs (the user's choice).
   - _Password reset:_ an **admin-issued one-time reset code**: an admin taps Reset password on
     a person's People card and gets a code to hand over, like invite codes. No email (Resend
     stays postponed).

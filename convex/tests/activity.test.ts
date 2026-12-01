@@ -338,17 +338,23 @@ describe("activity.seen and markSeen", () => {
   });
 
   test("marking again moves the bookmark; one row per person", async () => {
+    // Ahead of the real clock, set before anything is made: convex-test never lets time run
+    // backwards past what it has already written.
+    setClock("2031-03-02T09:00:00Z");
     const { t, ceo } = await setup();
-    setClock("2026-12-01T09:00:00Z");
+    // convex-test keeps write times strictly increasing, so a frozen clock reads a millisecond
+    // or so later: "at or just after" the time set.
+    const nine = Date.parse("2031-03-02T09:00:00Z");
+    const later = Date.parse("2031-03-02T11:30:00Z");
     await ceo.asUser.mutation(api.activity.markSeen, {});
-    expect((await ceo.asUser.query(api.activity.seen, {})).seenAt).toBe(
-      Date.parse("2026-12-01T09:00:00Z")
-    );
-    setClock("2026-12-01T11:30:00Z");
+    const first = (await ceo.asUser.query(api.activity.seen, {})).seenAt ?? 0;
+    expect(first).toBeGreaterThanOrEqual(nine);
+    expect(first).toBeLessThan(nine + 1000);
+    setClock("2031-03-02T11:30:00Z");
     await ceo.asUser.mutation(api.activity.markSeen, {});
-    expect((await ceo.asUser.query(api.activity.seen, {})).seenAt).toBe(
-      Date.parse("2026-12-01T11:30:00Z")
-    );
+    const second = (await ceo.asUser.query(api.activity.seen, {})).seenAt ?? 0;
+    expect(second).toBeGreaterThanOrEqual(later);
+    expect(second).toBeLessThan(later + 1000);
     const rows = await t.run(async (ctx) => ctx.db.query("activitySeen").collect());
     expect(rows).toHaveLength(1);
     expect(rows[0].userId).toBe(ceo.userId);

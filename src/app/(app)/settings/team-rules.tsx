@@ -1,55 +1,18 @@
-import { useQuery } from "convex/react";
-import { useState, type JSX } from "react";
+import type { JSX } from "react";
 import { Pressable, Text, View } from "react-native";
-
-import { api } from "@convex/_generated/api";
 
 import { Avatar, pastelFor } from "@/components/people/avatar";
 import { RuleRow } from "@/components/team-rules/rule-row";
-import { LateWindowSheet, ReviewerSheet, TimeRuleSheet } from "@/components/team-rules/rule-sheets";
-import {
-  clock,
-  firstName,
-  hoursLabel,
-  reviewerOf,
-  ruleValue,
-  TIME_RULES,
-  timeValue,
-  zoneLabel,
-  type Reviewer,
-  type TimeKey,
-} from "@/components/team-rules/rules";
+import { clock, hoursLabel, TIME_RULES, timeValue } from "@/components/team-rules/rules";
+import { useTeamRules } from "@/components/team-rules/use-team-rules";
 import { DetailPage, PageLoading, useGoBack, usePageSize } from "@/components/ui/detail-page";
 import { PageHeader } from "@/components/ui/page-header";
 import { WarningNote } from "@/components/ui/save-sheet";
 import { Panel } from "@/components/ui/panel";
 import { Sym, symbols } from "@/components/ui/sym";
 import { fonts, usePageColors } from "@/components/ui/theme";
-import { useSignedInUser } from "@/lib/use-current-user";
-
-type Editing = TimeKey | "reviewer" | "lateWindow" | null;
-
-/** What's worth knowing about the reviewer as it stands (nothing when all is well). */
-function reviewerWarning(reviewer: Reviewer): string | undefined {
-  switch (reviewer.kind) {
-    case "none":
-      return "Nobody is chosen yet. Until someone is, the admins decide for each other.";
-    case "invited":
-      return reviewer.email !== ""
-        ? `${reviewer.email} hasn't joined yet. Until they do, the admins decide for each other.`
-        : "They haven't joined yet. Until they do, the admins decide for each other.";
-    case "person": {
-      const first = firstName(reviewer.person.name);
-      if (!reviewer.person.isActive) {
-        return `${first} has been deactivated. Until someone else is chosen, the admins decide for each other.`;
-      }
-      if (reviewer.person.role === "admin") {
-        return `${first} is an admin too: for ${first}'s own tasks, the other admins decide instead.`;
-      }
-      return undefined;
-    }
-  }
-}
+import { WebTeamRules } from "@/components/web/settings/web-team-rules";
+import { useIsDesktop } from "@/lib/use-desktop";
 
 /**
  * Settings → Team rules: the rules Cadence runs on, the same for everyone. Everyone can read
@@ -57,14 +20,16 @@ function reviewerWarning(reviewer: Reviewer): string | undefined {
  * The time zone is shown, not changed: every date in Cadence is counted in GMT.
  */
 export default function TeamRulesScreen(): JSX.Element {
-  const me = useSignedInUser();
-  const isAdmin = me.role === "admin";
+  return useIsDesktop() ? <WebTeamRules /> : <PhoneTeamRules />;
+}
+
+function PhoneTeamRules(): JSX.Element {
+  const team = useTeamRules();
+  const { isAdmin, rules, reviewer, warning, zone, lateHours, edit, reviewerName, reviewerLine } =
+    team;
   const goBack = useGoBack();
   const { s, content } = usePageSize();
   const c = usePageColors();
-  const rules = useQuery(api.settings.list);
-  const people = useQuery(api.users.list);
-  const [editing, setEditing] = useState<Editing>(null);
 
   const header = (
     <PageHeader
@@ -79,7 +44,7 @@ export default function TeamRulesScreen(): JSX.Element {
     />
   );
 
-  if (rules === undefined || people === undefined) {
+  if (!team.loaded) {
     return (
       <DetailPage title="Team rules" content={content}>
         <View style={{ gap: 22 * s }}>
@@ -90,30 +55,7 @@ export default function TeamRulesScreen(): JSX.Element {
     );
   }
 
-  const reviewer = reviewerOf(ruleValue(rules, "adminTaskReviewer"), people);
-  const warning = reviewerWarning(reviewer);
-  const zone = zoneLabel(ruleValue(rules, "timeZone"));
-  const lateValue = ruleValue(rules, "extensionLateWindowHours");
-  const lateHours = typeof lateValue === "number" ? lateValue : 24;
-  const edit = (what: Exclude<Editing, null>) => (isAdmin ? () => setEditing(what) : undefined);
   const muted = { fontFamily: fonts.medium, fontSize: 13 * s, lineHeight: 19 * s, color: c.muted };
-
-  const reviewerName =
-    reviewer.kind === "person"
-      ? reviewer.person.name
-      : reviewer.kind === "invited"
-        ? reviewer.email !== ""
-          ? reviewer.email
-          : "Someone invited"
-        : "Not chosen";
-  const reviewerLine =
-    reviewer.kind === "person"
-      ? `${reviewer.person.title}${reviewer.person._id === me._id ? " · you" : ""}`
-      : reviewer.kind === "invited"
-        ? "Invited"
-        : isAdmin
-          ? "Tap to choose someone"
-          : "An admin chooses who";
 
   return (
     <DetailPage title="Team rules" content={content}>
@@ -214,23 +156,7 @@ export default function TeamRulesScreen(): JSX.Element {
         </Text>
       </View>
 
-      {editing === "reviewer" ? (
-        <ReviewerSheet
-          current={reviewer}
-          people={people}
-          myId={me._id}
-          onClose={() => setEditing(null)}
-        />
-      ) : editing === "lateWindow" ? (
-        <LateWindowSheet value={lateHours} onClose={() => setEditing(null)} />
-      ) : editing !== null ? (
-        <TimeRuleSheet
-          settingKey={editing}
-          value={timeValue(rules, editing)}
-          zone={zone}
-          onClose={() => setEditing(null)}
-        />
-      ) : null}
+      {team.overlay}
     </DetailPage>
   );
 }

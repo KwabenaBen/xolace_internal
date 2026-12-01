@@ -1,53 +1,31 @@
-import { useAuthActions } from "@convex-dev/auth/react";
-import { useMutation } from "convex/react";
-import { useState, type JSX } from "react";
+import type { JSX } from "react";
 import { Text, View } from "react-native";
 
-import { api } from "@convex/_generated/api";
-
-import { useIsOffline } from "@/components/offline-banner";
+import { useSignOut } from "@/components/settings/use-sign-out";
 import { DetailPage, useGoBack, usePageSize } from "@/components/ui/detail-page";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
 import { PillButton } from "@/components/ui/pill-button";
 import { RolePill } from "@/components/ui/role-pill";
 import { fonts, usePageColors } from "@/components/ui/theme";
-import { getErrorMessage } from "@/lib/errors";
-import { forgetThisPhone } from "@/lib/push";
-import { useAnnounce } from "@/lib/use-announce";
+import { WebAccount } from "@/components/web/settings/web-account";
+import { useIsDesktop } from "@/lib/use-desktop";
 import { useSignedInUser } from "@/lib/use-current-user";
 
-/** Settings → Account & security: who you are on Cadence, and sign out. */
+/**
+ * Settings → Account & security: who you are on Cadence, and sign out. On a wide browser window
+ * it's the website's page (WebAccount, in the Settings frame).
+ */
 export default function AccountScreen(): JSX.Element {
+  return useIsDesktop() ? <WebAccount /> : <PhoneAccount />;
+}
+
+function PhoneAccount(): JSX.Element {
   const user = useSignedInUser();
-  const { signOut } = useAuthActions();
-  const clearPushToken = useMutation(api.push.clearPushToken);
+  const { signOut, isSigningOut, error } = useSignOut();
   const goBack = useGoBack();
   const { s, content } = usePageSize();
   const c = usePageColors();
-  const [isSigningOut, setIsSigningOut] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const isOffline = useIsOffline();
-  useAnnounce(error);
-
-  async function handleSignOut() {
-    // Offline, Convex would hold the sign-out (and spin) until the connection's back.
-    if (isOffline) {
-      setError("You're offline. Sign out once you're back online.");
-      return;
-    }
-    setError(null);
-    setIsSigningOut(true);
-    try {
-      // No more pushes to this phone for this person (on the phone; nothing on the website).
-      await forgetThisPhone(clearPushToken);
-      // Clears the local session; the root layout's auth guard then shows the welcome screen.
-      await signOut();
-    } catch (e) {
-      setError(getErrorMessage(e, "Couldn't sign out. Check your connection and try again."));
-      setIsSigningOut(false);
-    }
-  }
 
   const row = (label: string, value: string) => (
     <View style={{ gap: 2 }}>
@@ -80,7 +58,7 @@ export default function AccountScreen(): JSX.Element {
         ) : null}
         <PillButton
           label={isSigningOut ? "Signing out…" : "Sign out"}
-          onPress={handleSignOut}
+          onPress={() => void signOut()}
           isLoading={isSigningOut}
         />
       </View>

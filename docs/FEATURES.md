@@ -686,6 +686,39 @@ open in the side panel over the page; features open their page.
   your card and Team rules; narrower, those three sit side by side under the stages (wrapping
   when there isn't room). Below 1,000 pixels it's the phone's tab.
 
+### Settings on a computer
+
+On a computer, Settings, People, Team rules and Account & security share one frame, built from
+the phone's own designs (the Clay Relight settings and the People grid), so they read as one
+place rather than four narrow columns.
+
+- **The frame** has the big **Settings** title, then on the left the **Dark mode** card: a little
+  clay scene that is relit when you click it, from noon (a warm sky, the sun, peach hills) to night
+  (a deep sky, stars, a moon gliding across, violet hills). The whole card is the switch, and the
+  choice is kept on this device. Under it, the sections as the phone's rows, each with its coloured
+  icon and today's value: **Reminders** (7 AM · 8 PM), **People** (how many), **Team rules** (who
+  verifies the admins' tasks) and **Account & security** (your role). The column stays in view as
+  you scroll. Narrower than 1,180 pixels, the sections are a row of pills with Dark mode at the end.
+- **Reminders** (the Settings tab) shows the morning digest and the daily log reminder as two big
+  time cards. An admin's **Change** opens the phone's grid of the day's 24 hours, as a dialog. A
+  note says pushes go to the phone app, and that on a computer the sidebar's Activity count and My
+  Tasks show what's waiting.
+- **People** shows the team as cards (the phone's big pastel avatars, the violet Admin badge, name
+  and title, "Task reviewer" on the admin task reviewer) that lift and tilt on hover; clicking one
+  opens their editorial card (as on the phone) in a dialog, with an admin's actions. Admins get
+  **Invite someone** and the invites waiting to be used as rows: the email, the role and when they
+  were invited, the code's state (a dot: green while a code works, yellow when one is needed) and
+  **Manage**, which opens the invite's code, a new code or revoke. Anyone deactivated is listed
+  last.
+- **Team rules** shows the admin task reviewer across the top (with the yellow note when they
+  can't verify yet), then cards for the morning digest, the daily log reminder, the late window
+  and the time zone (marked **Can't be changed**). Admins have **Change** on each, which opens the
+  phone's card as a dialog; members read them.
+- **Account & security** shows your own card in the People card's style (your pastel and initials,
+  the role seal, a heart for you, "You're an ADMIN", your title circled), beside your email, time
+  zone and role, how passwords work, and **Sign out**.
+- **Window sizes:** below 1,000 pixels each is the phone's page.
+
 ## Logs
 
 Everyone writes a short log each weekday; weekends are optional. Everyone can read everyone's

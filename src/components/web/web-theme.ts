@@ -35,3 +35,19 @@ export const PAGE_MAX_WIDTH = 1080;
 export function sticky(top: number): { position: "relative"; top: number } {
   return { position: "sticky", top } as unknown as { position: "relative"; top: number };
 }
+
+/**
+ * Space presses it too: React Native Web only lets Space press a "button", so a switch (or
+ * anything else a key should work) spreads this onto its Pressable. Not in React Native's types,
+ * hence the plain object.
+ */
+export function pressOnSpace(press: () => void): object {
+  return {
+    onKeyDown: (event: { key: string; preventDefault: () => void }) => {
+      if (event.key === " ") {
+        event.preventDefault();
+        press();
+      }
+    },
+  };
+}

@@ -134,143 +134,13 @@ function PersonCardBody({
   useEffect(() => setLocked(locked), [locked, setLocked]);
 
   const first = person.name.trim().split(/\s+/)[0] ?? person.name;
-  const role = ROLE_LABELS[person.role];
-  const lead = isYou
-    ? `You're ${person.role === "admin" ? "an" : "a"}`
-    : `${first} ${person.isActive ? "is" : "was"} ${person.role === "admin" ? "an" : "a"}`;
-  const heroH = 300;
 
   return (
     <SheetScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}>
-      {/* the "photo": their pastel, big initials, stickers */}
-      <View
-        style={{
-          height: heroH,
-          backgroundColor: pastelFor(person._id),
-          overflow: "hidden",
-        }}
-      >
-        <View
-          aria-hidden
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: 0,
-            bottom: 0,
-            alignItems: "center",
-            justifyContent: "center",
-            opacity: person.isActive ? 1 : 0.4,
-          }}
-        >
-          <Text
-            style={{
-              fontFamily: fonts.black,
-              fontSize: 132,
-              letterSpacing: -6,
-              color: colors.ink,
-              transform: [{ rotate: "-5deg" }],
-            }}
-          >
-            {initials(person.name)}
-          </Text>
-        </View>
-
-        <Seal
-          size={96}
-          words={`CADENCE · ${role.toUpperCase()} ·`}
-          style={{ right: 16, top: 18 }}
-        />
-        <EnvelopeSticker size={58} style={{ right: 34, top: 132 }} />
-        {isReviewer ? <CheckStamp size={70} style={{ left: 18, bottom: 22 }} /> : null}
-        {isYou ? <HeartSticker size={74} style={{ right: 22, bottom: 8 }} /> : null}
-        {!person.isActive ? (
-          <View
-            aria-hidden
-            style={{
-              position: "absolute",
-              left: 40,
-              top: heroH / 2 - 18,
-              backgroundColor: colors.cream,
-              paddingHorizontal: 18,
-              paddingVertical: 8,
-              transform: [{ rotate: "-8deg" }],
-            }}
-          >
-            <Text style={{ fontFamily: fonts.bold, fontSize: 15, letterSpacing: 2 }}>
-              SIGNED OUT
-            </Text>
-          </View>
-        ) : null}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Close"
-          hitSlop={8}
-          onPress={close}
-          style={({ pressed }) => ({
-            position: "absolute",
-            left: 16,
-            top: 16,
-            width: 40,
-            height: 40,
-            borderRadius: 999,
-            backgroundColor: colors.tagFill,
-            alignItems: "center",
-            justifyContent: "center",
-            opacity: pressed ? 0.6 : 1,
-          })}
-        >
-          <Sym symbol={symbols.close} size={16} color={colors.ink} weight="bold" />
-        </Pressable>
-      </View>
+      <PersonPortrait person={person} isYou={isYou} isReviewer={isReviewer} close={close} />
 
       <View style={{ paddingHorizontal: 22, paddingTop: 24, gap: 18 }}>
-        <View
-          accessible
-          accessibilityRole="header"
-          accessibilityLabel={`${person.name}${isYou ? " (you)" : ""}. ${role}${
-            person.isActive ? "" : ", deactivated"
-          }. ${person.title}, on the team since ${monthYear(person._creationTime)}.`}
-          style={{ gap: 10 }}
-        >
-          <View
-            style={{
-              flexDirection: "row",
-              flexWrap: "wrap",
-              alignItems: "flex-end",
-              columnGap: 10,
-            }}
-          >
-            <Text
-              maxFontSizeMultiplier={1.2}
-              style={{
-                fontFamily: fonts.serif,
-                fontSize: 32,
-                lineHeight: 40,
-                color: c.text,
-              }}
-            >
-              {lead}
-            </Text>
-            <Underlined text={role.toUpperCase()} size={40} color={c.text} />
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              flexWrap: "wrap",
-              alignItems: "center",
-              columnGap: 4,
-            }}
-          >
-            <Circled text={person.title} size={21} color={c.text} />
-            <Text
-              maxFontSizeMultiplier={1.2}
-              style={{ fontFamily: fonts.serif, fontSize: 21, color: c.text }}
-            >
-              since {monthYear(person._creationTime)}
-            </Text>
-          </View>
-        </View>
+        <PersonHeadline person={person} isYou={isYou} />
 
         <View style={{ gap: 4 }}>
           <Text selectable style={{ fontFamily: fonts.semibold, fontSize: 14, color: c.text }}>
@@ -346,5 +216,172 @@ function PersonCardBody({
         )}
       </View>
     </SheetScrollView>
+  );
+}
+
+/**
+ * The card's "photo": their pastel with big initials and stickers (the role seal, an envelope, a
+ * check stamp for the admin task reviewer, a heart for you, "SIGNED OUT" when deactivated). In a
+ * sheet it has a close button; on the website's Account page it doesn't.
+ */
+export function PersonPortrait({
+  person,
+  isYou,
+  isReviewer,
+  heroH = 300,
+  close,
+}: {
+  person: CardPerson;
+  isYou: boolean;
+  isReviewer: boolean;
+  heroH?: number;
+  close?: () => void;
+}): JSX.Element {
+  const role = ROLE_LABELS[person.role];
+  return (
+    <View
+      style={{
+        height: heroH,
+        backgroundColor: pastelFor(person._id),
+        overflow: "hidden",
+      }}
+    >
+      <View
+        aria-hidden
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+          alignItems: "center",
+          justifyContent: "center",
+          opacity: person.isActive ? 1 : 0.4,
+        }}
+      >
+        <Text
+          style={{
+            fontFamily: fonts.black,
+            fontSize: 132,
+            letterSpacing: -6,
+            color: colors.ink,
+            transform: [{ rotate: "-5deg" }],
+          }}
+        >
+          {initials(person.name)}
+        </Text>
+      </View>
+
+      <Seal size={96} words={`CADENCE · ${role.toUpperCase()} ·`} style={{ right: 16, top: 18 }} />
+      <EnvelopeSticker size={58} style={{ right: 34, top: 132 }} />
+      {isReviewer ? <CheckStamp size={70} style={{ left: 18, bottom: 22 }} /> : null}
+      {isYou ? <HeartSticker size={74} style={{ right: 22, bottom: 8 }} /> : null}
+      {!person.isActive ? (
+        <View
+          aria-hidden
+          style={{
+            position: "absolute",
+            left: 40,
+            top: heroH / 2 - 18,
+            backgroundColor: colors.cream,
+            paddingHorizontal: 18,
+            paddingVertical: 8,
+            transform: [{ rotate: "-8deg" }],
+          }}
+        >
+          <Text style={{ fontFamily: fonts.bold, fontSize: 15, letterSpacing: 2 }}>SIGNED OUT</Text>
+        </View>
+      ) : null}
+      {close !== undefined ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+          hitSlop={8}
+          onPress={close}
+          style={({ pressed }) => ({
+            position: "absolute",
+            left: 16,
+            top: 16,
+            width: 40,
+            height: 40,
+            borderRadius: 999,
+            backgroundColor: colors.tagFill,
+            alignItems: "center",
+            justifyContent: "center",
+            opacity: pressed ? 0.6 : 1,
+          })}
+        >
+          <Sym symbol={symbols.close} size={16} color={colors.ink} weight="bold" />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/** "Kofi is a MEMBER", then their title circled and since when: the card's editorial line. */
+export function PersonHeadline({
+  person,
+  isYou,
+  level,
+}: {
+  person: CardPerson;
+  isYou: boolean;
+  /** Its heading level where the page has headings above it (the website's Account: 3). */
+  level?: number;
+}): JSX.Element {
+  const c = usePageColors();
+  const first = person.name.trim().split(/\s+/)[0] ?? person.name;
+  const role = ROLE_LABELS[person.role];
+  const lead = isYou
+    ? `You're ${person.role === "admin" ? "an" : "a"}`
+    : `${first} ${person.isActive ? "is" : "was"} ${person.role === "admin" ? "an" : "a"}`;
+  return (
+    <View
+      accessible
+      accessibilityRole="header"
+      aria-level={level}
+      accessibilityLabel={`${person.name}${isYou ? " (you)" : ""}. ${role}${
+        person.isActive ? "" : ", deactivated"
+      }. ${person.title}, on the team since ${monthYear(person._creationTime)}.`}
+      style={{ gap: 10 }}
+    >
+      <View
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          alignItems: "flex-end",
+          columnGap: 10,
+        }}
+      >
+        <Text
+          maxFontSizeMultiplier={1.2}
+          style={{
+            fontFamily: fonts.serif,
+            fontSize: 32,
+            lineHeight: 40,
+            color: c.text,
+          }}
+        >
+          {lead}
+        </Text>
+        <Underlined text={role.toUpperCase()} size={40} color={c.text} />
+      </View>
+      <View
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          alignItems: "center",
+          columnGap: 4,
+        }}
+      >
+        <Circled text={person.title} size={21} color={c.text} />
+        <Text
+          maxFontSizeMultiplier={1.2}
+          style={{ fontFamily: fonts.serif, fontSize: 21, color: c.text }}
+        >
+          since {monthYear(person._creationTime)}
+        </Text>
+      </View>
+    </View>
   );
 }

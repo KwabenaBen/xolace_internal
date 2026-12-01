@@ -150,7 +150,13 @@ src/components/          Shared UI (Screen, OfflineBanner, ErrorScreen (the sign
                          Activity, after the Tasktally and Activity Log pins: web-activity.tsx,
                          activity-data.ts (markers, bursts, days, tags, what's new, what waits on
                          you, people's load), people-column.tsx (PeopleColumn, PeopleChips),
-                         timeline.tsx (DayBlock, TimelineEntry, SinceLine)),
+                         timeline.tsx (DayBlock, TimelineEntry, SinceLine)), board-lists/ (the
+                         computer's Board lists, from the Board's own Learnify pin:
+                         web-board-list.tsx, lists-data.ts (urgency order, how late, the next 7
+                         days, the spotlight, who has what), feature-group.tsx (a pastel card
+                         of task rows), side-cards.tsx (SpotlightCard, HowLateCard,
+                         NextDaysCard, WaitingKindsCard), list-cards.tsx (RequestCard,
+                         EmptyCard)),
                          use-hover.ts, board/ (the computer's Board, after the
                          "Learnify" Pinterest dashboard: web-board.tsx, board-header.tsx (search),
                          feature-card.tsx, coming-up-table.tsx, next-up-card.tsx, glance-card.tsx,
@@ -432,7 +438,7 @@ Aliases: `@/…` → `src/…`, `@convex/…` → `convex/…` (e.g. `@convex/_g
   unchanged): `(app)/_layout.tsx` puts the `Sidebar` beside the stack and hides the tab bar; form
   screens open as dialogs (`Screen`'s `dialogTitle`; `transparentModal` keeps the page visible);
   a `Sheet` becomes a centred dialog; the Board route renders `WebBoard`, the My Tasks route
-  `WebMyTasks`, the Admin route `WebAdmin`, the Activity route `WebActivity`, the feature route `WebFeature`, and the task route (also a `transparentModal`
+  `WebMyTasks`, the Admin route `WebAdmin`, the Activity route `WebActivity`, the Board lists route (`board/[view]`) `WebBoardList`, the feature route `WebFeature`, and the task route (also a `transparentModal`
   there) `WebTaskPanel`, a side panel over the page it was opened from. A list of many small
   pieces (a calendar's days, table rows) reads `usePageColors()` once and passes the colours down:
   the hook reads 16 CSS variables, which adds up across 40 cells. The sidebar keeps a 64 px strip in the layout and slides open
@@ -635,7 +641,9 @@ UX, security) and write the findings up before moving on.
     built 1 Dec on `cadence-phase-7-adminscreen` (stacked on it) from their PulseTrack, Crextio
     and Salesforce pins. Activity: built 1 Dec on `cadence-phase-7-activityscreen` (stacked on
     Admin) from their Tasktally and Activity Log pins, plus "new since you last looked" (the
-    sidebar count), a "N new" pill, About me and last active (their asks after the mockup).
+    sidebar count), a "N new" pill, About me and last active (their asks after the mockup). The
+    Board lists (waiting page included): built 1 Dec on `cadence-phase-7-boardlistsscreen` from
+    the Board's own Learnify pin (the user's choice, no new references).
   - _Password reset:_ an **admin-issued one-time reset code**: an admin taps Reset password on
     a person's People card and gets a code to hand over, like invite codes. No email (Resend
     stays postponed).

@@ -302,6 +302,34 @@ features, in the same rows as the Board. Tap a feature or task to open it; the b
 returns to the Board. The waiting page lists the tasks **In review** (with a peer reviewer or a
 verifier) first, then requests for more time, then proposals, each saying who proposed it.
 
+### The tile pages on a computer
+
+On a computer the three tile pages (Due this week, Overdue, Waiting) share one design, made from
+the Board's own Learnify design so they read as part of the Board.
+
+- **The top** has "Board ›" to go back, the list's name in the Board's big title with how many it
+  holds, and pills to jump between **Due this week**, **Overdue** and **Waiting** (each with its
+  count and the dot it has on the Board's "At a glance"). Under it, **Everyone** and a pill for
+  each person with something on the list, with their count, show one person's.
+- **The dark card** is the one thing to look at first: the most overdue task (its lateness big in
+  red), the task due next ("Tomorrow" in yellow, or the next deadline after the week when nothing
+  is due this week), or what's waited longest (a submission, a request for more time or a
+  proposal). Its button opens it, and says **Review**, **Verify** or **Decide** when it's yours.
+- **The second card:** **How late** (Overdue) shows bars for 1–3 days, 4–7 days, 1–2 weeks and 2
+  weeks +; **The next 7 days** (Due this week) is a strip of days from today with how many are due
+  each. Click a band or a day to show only those, and again to show them all. On Waiting it lists
+  reviews, requests for more time and proposals with their counts; each takes you to its part.
+- **The tasks** sit in a pastel card per feature (like the Board's), most urgent first: its stage,
+  its own deadline (red when late) and **Open feature**, then a row per task with its owner,
+  status and how late it is, when it's due, who it's with (a peer reviewer, or waiting to be
+  verified), or who proposed it. A row opens the task's side panel.
+- **Waiting** has three parts: **In review**, **More time asked for** (yellow cards with who asked,
+  the date and reason, and whether approving would count as late; **Decide** when it's yours) and
+  **Proposals**.
+- **Nothing on the list:** a green card says so; on Due this week it points at the next deadline.
+- **Window sizes:** from 1,400 pixels the two cards sit in a column on the right that stays in view;
+  narrower, they sit side by side above the tasks. Below 1,000 pixels it's the phone's page.
+
 ### The Board on a computer
 
 On a computer the Board is a dashboard page, after a learning-dashboard design the team picked on

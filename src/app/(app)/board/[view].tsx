@@ -24,6 +24,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SectionTitle } from "@/components/ui/panel";
 import { ExtensionRow } from "@/components/task/extension-row";
 import { TaskRow } from "@/components/ui/task-row";
+import { WebBoardList } from "@/components/web/board-lists/web-board-list";
+import { useIsDesktop } from "@/lib/use-desktop";
 import { useNow } from "@/lib/use-now";
 
 /**
@@ -33,6 +35,13 @@ import { useNow } from "@/lib/use-now";
  */
 export default function BoardListScreen(): JSX.Element {
   const { view } = useLocalSearchParams<{ view: string }>();
+  const desktop = useIsDesktop();
+  // On a wide browser window, the website's page; keyed by the list so each starts fresh.
+  if (desktop && isBoardListView(view)) return <WebBoardList key={view} view={view} />;
+  return <PhoneBoardList view={view} />;
+}
+
+function PhoneBoardList({ view }: { view: string }): JSX.Element {
   const router = useRouter();
   const goBack = useGoBack();
   const now = useNow();

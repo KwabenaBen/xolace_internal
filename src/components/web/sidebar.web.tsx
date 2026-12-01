@@ -17,14 +17,15 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { api } from "@convex/_generated/api";
 import type { Doc } from "@convex/_generated/dataModel";
+import { ACTIVITY_LIMITS } from "@convex/lib/constants";
 
 import { Avatar, pastelFor } from "@/components/people/avatar";
 import { FEATURE_COLORS } from "@/components/ui/task-row";
-import { fonts, usePageColors } from "@/components/ui/theme";
+import { colors, fonts, usePageColors } from "@/components/ui/theme";
 import { ROLE_LABELS } from "@/constants/labels";
 import { useSignedInUser, type CurrentUser } from "@/lib/use-current-user";
 
-import { useWebReducedMotion } from "./motion";
+import { useEnterFrom, useWebReducedMotion } from "./motion";
 import { SIDEBAR_COLLAPSED_WIDTH, SIDEBAR_WIDTH, webType } from "./web-theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
@@ -90,6 +91,7 @@ function Row({
   leading,
   muted = false,
   focusable = true,
+  badge,
 }: {
   icon?: IconName;
   label: string;
@@ -102,6 +104,8 @@ function Row({
   muted?: boolean;
   /** False while hidden (the closed sidebar's features), so Tab skips it. */
   focusable?: boolean;
+  /** A count on the icon (Activity: changes since you last looked); none when 0. */
+  badge?: number;
 }): JSX.Element {
   const c = usePageColors();
   const washRef = useRef<ComponentRef<typeof View>>(null);
@@ -121,7 +125,9 @@ function Row({
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityLabel={label}
+      accessibilityLabel={
+        badge !== undefined && badge > 0 ? `${label}, ${countWords(badge)} new` : label
+      }
       accessibilityState={{ selected: active }}
       aria-current={active ? "page" : undefined}
       onPress={onPress}
@@ -151,6 +157,7 @@ function Row({
           (icon !== undefined ? (
             <Ionicons name={icon} size={17} color={active ? c.text : c.muted} />
           ) : null)}
+        {badge !== undefined && badge > 0 ? <CountBadge count={badge} ring={c.panel} /> : null}
       </View>
       <Text
         testID={word ? WORD : undefined}
@@ -182,16 +189,20 @@ function Row({
 export function Sidebar(): JSX.Element {
   const user = useSignedInUser();
   const features = useQuery(api.features.list);
-  return <SidebarView user={user} features={features} />;
+  const seen = useQuery(api.activity.seen);
+  return <SidebarView user={user} features={features} unseen={seen?.unseen ?? 0} />;
 }
 
 /** The sidebar from its data (`features` is `undefined` while loading). */
 export function SidebarView({
   user,
   features,
+  unseen = 0,
 }: {
   user: CurrentUser;
   features: Doc<"features">[] | undefined;
+  /** Changes since you last had the Activity page open (activity.seen). */
+  unseen?: number;
 }): JSX.Element {
   const c = usePageColors();
   const router = useRouter();
@@ -327,11 +338,18 @@ export function SidebarView({
     .filter((f) => f.status !== "shipped")
     .sort((a, b) => a.deadline - b.deadline);
 
-  const pages: { icon: IconName; label: string; href: Href; active: boolean }[] = [
+  const pages: { icon: IconName; label: string; href: Href; active: boolean; badge?: number }[] = [
     { icon: "albums-outline", label: "Board", href: "/", active: pathname === "/" || at("/board") },
     { icon: "checkbox-outline", label: "My Tasks", href: "/my-tasks", active: at("/my-tasks") },
     { icon: "book-outline", label: "Logs", href: "/logs", active: at("/logs") },
-    { icon: "pulse-outline", label: "Activity", href: "/activity", active: at("/activity") },
+    {
+      icon: "pulse-outline",
+      label: "Activity",
+      href: "/activity",
+      active: at("/activity"),
+      // Not while you're on it: you're looking.
+      badge: at("/activity") ? 0 : unseen,
+    },
   ];
   if (isAdmin) {
     pages.push({
@@ -433,6 +451,7 @@ export function SidebarView({
             icon={p.icon}
             label={p.label}
             active={p.active}
+            badge={p.badge}
             onPress={() => go(p.href)}
           />
         ))}
@@ -527,6 +546,41 @@ export function SidebarView({
           />
         </View>
       </View>
+    </View>
+  );
+}
+
+/** "99+" past the count's cap. */
+function countWords(count: number): string {
+  return count >= ACTIVITY_LIMITS.unseenCap ? "99+" : String(count);
+}
+
+/** A count on a row's icon that pops in (ink on orange: 4.5:1 or better). */
+function CountBadge({ count, ring }: { count: number; ring: string }): JSX.Element {
+  const badge = useRef<ComponentRef<typeof View>>(null);
+  useEnterFrom(badge, { scale: 0, opacity: 0 }, 0.4);
+  return (
+    <View
+      ref={badge}
+      aria-hidden
+      style={{
+        position: "absolute",
+        top: -7,
+        right: -10,
+        minWidth: 17,
+        height: 17,
+        borderRadius: 9,
+        paddingHorizontal: 4,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: colors.orange,
+        borderWidth: 2,
+        borderColor: ring,
+      }}
+    >
+      <Text style={{ fontSize: 9, lineHeight: 11, fontWeight: "800", color: colors.ink }}>
+        {countWords(count)}
+      </Text>
     </View>
   );
 }

@@ -226,7 +226,56 @@ change)"), with what they wrote under it: comments as bubbles, notes and reasons
 Cadence's own entries (a task flagged overdue) have a yellow clock instead of an avatar. The chips
 at the top show one person's activity only; tap an entry about a task or a feature to open it.
 It loads 30 at a time (**Show older**). Everyone sees it, but entries about invites and password resets only reach
-admins.
+admins. Opening it (here or on a computer) counts as having looked, for the computer's "new since
+you last looked".
+
+### Activity on a computer
+
+On a computer Activity is a page built from two designs the team picked on Pinterest (a task
+app's activity screen called Tasktally, and an "Activity Log" timeline). It shows the same
+changes as the phone's page, laid out as a timeline, with a few things the team asked for on top.
+
+- **The people column** (left) chooses whose activity you see: everyone, or one person. Each row
+  shows what's in their hands now ("2 in progress", "1 in review", "1 blocked", from the Board's
+  features in the works) and how long ago they last changed something; a green dot on the avatar
+  means they did in the last 15 minutes. Your own row says "you". It stays in view as you scroll.
+  At its top, **Everything | About me** switches to only what's about you: your changes, anything
+  on tasks you own, peer review or proposed, or that wait on your decision (to verify, a request
+  for more time to decide; for admins, a proposal), and entries that name you (a missed log, your
+  role, a team rule pointing at you).
+- **The tabs** over the feed show one kind of change: **Work** (tasks' and features' progress and
+  plans, requests for more time), **Reviews** (peer reviews, verification, proposals being
+  decided), **Comments**, **Logs** and **Team** (people, invites, team rules). A bar slides under
+  the one you pick. Tabs, the person and About me all work together.
+- **The timeline** groups changes by day (the heading stays at the top as you scroll). Each change
+  has its time on the left, a coloured marker on the line (red for overdue and changes asked for,
+  green for verified and approved, lavender for comments and proposals, yellow for logs and more
+  time), then the sentence with the task or feature as a tag, its feature and how long ago (today
+  only). Comments show as a card, notes and reasons in a box with a coloured edge (green good, red
+  a problem), and the link sent with a review or submission as a card that opens it in a new tab.
+  Hovering a change lights it up with "Open task"; clicking opens the task's side panel (or the
+  feature page).
+- **Grouped changes:** several changes by one person to the same task within half an hour show as
+  one entry with each step underneath, oldest first ("moved it to In progress at 60%", "posted an
+  update", "asked for a peer review"). Cadence's missed logs for one day show as one entry with a
+  row per person and a red ✕.
+- **Still waiting on you:** the change that asked for a decision that's still yours gets a liquid
+  button: **Review** (a peer review, or a proposal for admins), **Verify** or **Decide** (a
+  request for more time, saying whether approving it would count as late). It opens the task,
+  where the decision is made.
+- **New since you last looked:** changes other people made since you last had Activity open (on
+  the phone or a computer) get a lime dot by their time, and a lime line sits under the last of
+  them ("5 new since you last looked · 09:15"). The sidebar shows how many there are on the
+  Activity icon (up to 99+); it clears while you're on the page. "Last looked" moves on when the
+  page comes into view and when you leave it (another page or a task's panel opening over it
+  counts), so the count is only what arrived while you weren't looking.
+- **Live:** new changes appear as they happen. At the top of the page they slide in and flash lime
+  once; if you've scrolled down to read, they wait behind a **"2 new"** pill at the top instead,
+  so nothing moves under you; the pill (or scrolling back up) brings them in.
+- **Window sizes:** from 1,180 pixels the people column sits beside the feed; narrower, the
+  switch and the people are a row of chips over it, and each change's time moves under its
+  sentence. Like the other pages it stops growing at 1,280 pixels and sits in the middle. Below
+  1,000 pixels it's the phone's page.
 
 ### The pit stop
 

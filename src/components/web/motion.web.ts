@@ -1,5 +1,5 @@
 import { gsap } from "gsap";
-import { useLayoutEffect, useRef, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { useReducedMotion } from "react-native-reanimated";
 
 /**
@@ -181,4 +181,24 @@ export function playOut(
       onComplete: () => resolve(),
     });
   });
+}
+
+/**
+ * A ring that keeps growing out from behind a dot and fading (the Activity page's "Live"). Still
+ * when Reduce Motion is on.
+ */
+export function usePulse(ref: RefObject<unknown>): void {
+  const reduceMotion = useWebReducedMotion();
+  useEffect(() => {
+    const el = ref.current as HTMLElement | null;
+    if (el === null || reduceMotion) return;
+    const tween = gsap.fromTo(
+      el,
+      { scale: 0.6, opacity: 0.8 },
+      { scale: 2, opacity: 0, duration: 1.8, ease: "power2.out", repeat: -1 }
+    );
+    return () => {
+      tween.revert();
+    };
+  }, [ref, reduceMotion]);
 }

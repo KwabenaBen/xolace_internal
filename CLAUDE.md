@@ -119,18 +119,21 @@ src/components/          Shared UI (Screen, OfflineBanner, ErrorScreen (the sign
                          the phone's: phone-logs.tsx (the tab), phone-person-logs.tsx,
                          phone-parts.tsx (LogBody, WeekPills, MarkPill, PersonDayRow)
   activity/              describe.ts (an activity entry as a sentence; timeAgo), activity-row.tsx
-                         (one entry: avatar, sentence, comment bubble or quote); the task folder's
+                         (one entry: avatar, sentence, comment bubble or quote),
+                         use-activity-seen.ts (useActivitySince: when you last looked, frozen as the
+                         page opens; moves the bookmark on open and close); the task folder's
                          extension-row.tsx lists waiting requests (Admin, My Tasks, waiting page)
   web/                   The website layout (a browser window ≥ 1000 px wide: `useIsDesktop`,
-                         src/lib/use-desktop.ts): web-theme.ts (type sizes, sidebar widths),
+                         src/lib/use-desktop.ts): web-theme.ts (type sizes, sidebar widths, sticky),
                          sidebar.web.tsx (replaces the tab bar; an icon strip that slides open
                          over the page on hover or focus, GSAP; sidebar.tsx is the app's empty
                          stub), liquid-button.web.tsx
                          (the "liquid arrow" Open button: SVG goo filter + GSAP; .tsx = plain
                          fallback), motion.web.ts (useHoverLift, useTweenTo, useGrowIn,
-                         usePressScale, useEnterFrom, playOut, useWebReducedMotion; motion.ts
+                         usePressScale, useEnterFrom, usePulse, playOut, useWebReducedMotion; motion.ts
                          = no-ops), page.tsx (WebPage, Breadcrumb, ActionButton, SlidingTabs: one
-                         segmented capsule, or separate `pills`),
+                         segmented capsule (`stretch` fills the row), separate `pills`, or an
+                         `underline` row with icons),
                          task-table.tsx (TaskTable), feature/web-feature.tsx (the computer's
                          feature page), task/web-task.tsx (the task's side panel),
                          logs/ (the computer's Logs page and a person's logs: web-logs.tsx,
@@ -143,7 +146,11 @@ src/components/          Shared UI (Screen, OfflineBanner, ErrorScreen (the sign
                          web-admin.tsx, admin-data.ts (the queue, work in flight, stages, going
                          live), admin-header.tsx (title, numbers, the glow), work-in-flight.tsx,
                          decision-queue.tsx, stage-funnel.tsx, going-live-card.tsx,
-                         admin-cards.tsx (your card, team rules)),
+                         admin-cards.tsx (your card, team rules)), activity/ (the computer's
+                         Activity, after the Tasktally and Activity Log pins: web-activity.tsx,
+                         activity-data.ts (markers, bursts, days, tags, what's new, what waits on
+                         you, people's load), people-column.tsx (PeopleColumn, PeopleChips),
+                         timeline.tsx (DayBlock, TimelineEntry, SinceLine)),
                          use-hover.ts, board/ (the computer's Board, after the
                          "Learnify" Pinterest dashboard: web-board.tsx, board-header.tsx (search),
                          feature-card.tsx, coming-up-table.tsx, next-up-card.tsx, glance-card.tsx,
@@ -180,7 +187,10 @@ convex/                  Backend (deployed by `bunx convex dev`)
                          admin's own task), withdraw (the asker), forTask (with canRequest),
                          pending (all waiting, with canDecide)
   comments.ts            add (anyone; no edit/delete: part of the record)
-  activity.ts            feed (paginated; invites hidden from members), forTask (a task's history)
+  activity.ts            feed (paginated; `kind` (lib/activityKinds.ts) and `aboutMe` filters;
+                         invites hidden from members), forTask (a task's history), seen + markSeen
+                         (each person's "last looked" bookmark, `activitySeen`; the count of
+                         others' changes since, capped at `ACTIVITY_LIMITS.unseenCap`), lastActive
   overdue.ts + crons.ts  flag: hourly job that sets tasks.overdueSince once a deadline passes
   digest.ts              hourly (cron, a minute past each hour): the morning digest at its
                          hour, the weekday log reminder at its (Team rules times are whole hours)
@@ -341,7 +351,7 @@ Aliases: `@/…` → `src/…`, `@convex/…` → `convex/…` (e.g. `@convex/_g
   Friday; nothing to say, nothing sent) and the weekday log reminder at its (no log today; not
   on the join day). Each carries `url` (`/tasks/<id>`, `/my-tasks`, `/logs/write`),
   which the app opens when it's tapped. Saving a token writes no activity entry (device
-  plumbing, not team data). The phone needs the EAS project id (`extra.eas.projectId`) to get a
+  plumbing, not team data); nor does `activity.markSeen` (a personal bookmark). The phone needs the EAS project id (`extra.eas.projectId`) to get a
   token; without it nothing registers. iOS first.
 - **Activity entries about a task carry `taskId`** (its changes, comments, extension requests,
   a feature moved by its extension), which is how `activity.forTask` finds them. Comments are
@@ -422,7 +432,7 @@ Aliases: `@/…` → `src/…`, `@convex/…` → `convex/…` (e.g. `@convex/_g
   unchanged): `(app)/_layout.tsx` puts the `Sidebar` beside the stack and hides the tab bar; form
   screens open as dialogs (`Screen`'s `dialogTitle`; `transparentModal` keeps the page visible);
   a `Sheet` becomes a centred dialog; the Board route renders `WebBoard`, the My Tasks route
-  `WebMyTasks`, the Admin route `WebAdmin`, the feature route `WebFeature`, and the task route (also a `transparentModal`
+  `WebMyTasks`, the Admin route `WebAdmin`, the Activity route `WebActivity`, the feature route `WebFeature`, and the task route (also a `transparentModal`
   there) `WebTaskPanel`, a side panel over the page it was opened from. A list of many small
   pieces (a calendar's days, table rows) reads `usePageColors()` once and passes the colours down:
   the hook reads 16 CSS variables, which adds up across 40 cells. The sidebar keeps a 64 px strip in the layout and slides open
@@ -623,7 +633,9 @@ UX, security) and write the findings up before moving on.
     Phase 7 (ask the user for references per screen first). My Tasks: built 1 Dec on
     `cadence-phase-7-mytasksscreen` from the user's Filko, VOXIE and calendar.me pins. Admin:
     built 1 Dec on `cadence-phase-7-adminscreen` (stacked on it) from their PulseTrack, Crextio
-    and Salesforce pins.
+    and Salesforce pins. Activity: built 1 Dec on `cadence-phase-7-activityscreen` (stacked on
+    Admin) from their Tasktally and Activity Log pins, plus "new since you last looked" (the
+    sidebar count), a "N new" pill, About me and last active (their asks after the mockup).
   - _Password reset:_ an **admin-issued one-time reset code**: an admin taps Reset password on
     a person's People card and gets a code to hand over, like invite codes. No email (Resend
     stays postponed).

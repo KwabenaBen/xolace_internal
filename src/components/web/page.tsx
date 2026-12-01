@@ -19,6 +19,12 @@ import { webType } from "./web-theme";
 /** The website's pages: as wide as the Board, centred past that. */
 export const WEB_PAGE_MAX_WIDTH = 1280;
 
+type TabIcon = ComponentProps<typeof Ionicons>["name"];
+/** An underline tab's bar is this much narrower than the tab on each side. */
+const UNDERLINE_INSET = 8;
+/** A tab's icon while it's neither chosen nor hovered (its words go to the muted colour). */
+const ICON_DIM = 0.55;
+
 /** A website page: scrolls, centres its content up to the Board's width, the Board's margins. */
 export function WebPage({ children }: { children: ReactNode }): JSX.Element {
   const c = usePageColors();
@@ -154,10 +160,12 @@ function sameBox(a: TabBox | undefined, b: TabBox): boolean {
 
 /**
  * Tabs whose highlight slides under the chosen one (GSAP, from wherever it is). Each tab shows a
- * count. `segmented` (the default) sits the tabs in one outlined capsule; `pills` makes each tab
- * its own outlined pill (they wrap onto a second line when the row runs out), after the VOXIE
- * reference's filter chips, with the highlight sliding between them. Arrow keys aren't needed:
- * each tab is its own button in the Tab order.
+ * count. `segmented` (the default) sits the tabs in one outlined capsule (`stretch` fills the row,
+ * the tabs sharing it); `pills` makes each tab its own outlined pill (they wrap onto a second line
+ * when the row runs out), after the VOXIE reference's filter chips, with the highlight sliding
+ * between them; `underline` is a row of words, each with an icon, and a bar that slides under the
+ * chosen one (the Tasktally reference's tabs). Arrow keys aren't needed: each tab is its own
+ * button in the Tab order.
  *
  * Where each tab sits is read from the page after every render, after a window resize and when a
  * tab changes size: a tab can move without changing size (a tab appearing before it, a count
@@ -169,17 +177,21 @@ export function SlidingTabs<T extends string>({
   onChange,
   label,
   variant = "segmented",
+  stretch = false,
 }: {
-  /** Each tab's words, count and (pills only) a coloured dot before the words. */
-  tabs: { value: T; label: string; count?: number; dot?: string }[];
+  /** Each tab's words, count, (pills) a coloured dot before the words, (underline) an icon. */
+  tabs: { value: T; label: string; count?: number; dot?: string; icon?: TabIcon }[];
   value: T;
   onChange: (value: T) => void;
   /** What the tabs choose, for screen readers. */
   label: string;
-  variant?: "segmented" | "pills";
+  variant?: "segmented" | "pills" | "underline";
+  /** Segmented only: fill the row, the tabs sharing it equally. */
+  stretch?: boolean;
 }): JSX.Element {
   const c = usePageColors();
   const pills = variant === "pills";
+  const underline = variant === "underline";
   // Re-render (and so re-measure) when the window changes size: the pills may wrap differently.
   useWindowDimensions();
   const [boxes, setBoxes] = useState<Record<string, TabBox>>({});
@@ -212,7 +224,9 @@ export function SlidingTabs<T extends string>({
       ? { opacity: 0 }
       : pills
         ? { x: box.x, y: box.y, width: box.width, height: box.height, opacity: 1 }
-        : { x: box.x, width: box.width, opacity: 1 }
+        : underline
+          ? { x: box.x + UNDERLINE_INSET, width: box.width - 2 * UNDERLINE_INSET, opacity: 1 }
+          : { x: box.x, width: box.width, opacity: 1 }
   );
 
   return (
@@ -222,15 +236,17 @@ export function SlidingTabs<T extends string>({
       style={
         pills
           ? { flexDirection: "row", flexWrap: "wrap", gap: 8, flexShrink: 1 }
-          : {
-              flexDirection: "row",
-              alignSelf: "flex-start",
-              padding: 4,
-              borderRadius: 999,
-              borderWidth: 1,
-              borderColor: c.hairline,
-              backgroundColor: c.panel,
-            }
+          : underline
+            ? { flexDirection: "row", gap: 2, flexShrink: 1 }
+            : {
+                flexDirection: "row",
+                alignSelf: stretch ? "stretch" : "flex-start",
+                padding: 4,
+                borderRadius: 999,
+                borderWidth: 1,
+                borderColor: c.hairline,
+                backgroundColor: c.panel,
+              }
       }
     >
       <View
@@ -244,7 +260,11 @@ export function SlidingTabs<T extends string>({
           opacity: 0,
           borderRadius: 999,
           backgroundColor: c.accent,
-          ...(pills ? {} : { top: 4, height: undefined, bottom: 4 }),
+          ...(pills
+            ? {}
+            : underline
+              ? { top: undefined, bottom: 0, height: 3, borderRadius: 3, backgroundColor: c.text }
+              : { top: 4, height: undefined, bottom: 4 }),
         }}
       />
       {tabs.map((tab) => (
@@ -253,7 +273,8 @@ export function SlidingTabs<T extends string>({
           label={tab.label}
           count={tab.count}
           dot={tab.dot}
-          pill={pills}
+          icon={tab.icon}
+          look={pills ? "pill" : underline ? "underline" : stretch ? "stretch" : "segment"}
           selected={tab.value === value}
           onPress={() => onChange(tab.value)}
           onElement={(el) => {
@@ -276,7 +297,8 @@ function Tab({
   label,
   count,
   dot,
-  pill,
+  icon,
+  look,
   selected,
   onPress,
   onElement,
@@ -285,7 +307,8 @@ function Tab({
   label: string;
   count?: number;
   dot?: string;
-  pill: boolean;
+  icon?: TabIcon;
+  look: "segment" | "stretch" | "pill" | "underline";
   selected: boolean;
   onPress: () => void;
   /** The tab's element on the page (a React Native Web view is its DOM node), for measuring. */
@@ -296,16 +319,22 @@ function Tab({
   const [hovered, hover] = useHover();
   const [focused, setFocused] = useState(false);
   const lit = hovered || focused;
+  const pill = look === "pill";
+  // Under a bar the chosen tab's words stay the page's ink; on a highlight they take its colour.
+  const chosenInk = look === "underline" ? c.text : c.accentText;
   // The colours are GSAP's once on screen; React only gives the first ones.
   const [first] = useState(() => ({
-    words: selected ? c.accentText : c.muted,
+    words: selected ? chosenInk : c.muted,
     border: selected ? c.accent : c.hairline,
+    icon: selected ? 1 : ICON_DIM,
   }));
   const tab = useRef<ComponentRef<typeof Pressable> | null>(null);
   const words = useRef<ComponentRef<typeof Text>>(null);
   const number = useRef<ComponentRef<typeof Text>>(null);
-  useTweenTo(words, { color: selected ? c.accentText : lit ? c.text : c.muted }, 0.28);
-  useTweenTo(number, { color: selected ? c.accentText : c.muted }, 0.28);
+  const glyph = useRef<ComponentRef<typeof View>>(null);
+  useTweenTo(words, { color: selected ? chosenInk : lit ? c.text : c.muted }, 0.28);
+  useTweenTo(number, { color: selected ? chosenInk : c.muted }, 0.28);
+  useTweenTo(glyph, { opacity: selected || lit ? 1 : ICON_DIM }, 0.28);
   useTweenTo(
     tab,
     pill ? { borderColor: selected ? c.accent : lit ? c.text : c.hairline } : {},
@@ -330,12 +359,19 @@ function Tab({
       style={{
         flexDirection: "row",
         alignItems: "center",
+        justifyContent: "center",
         gap: 6,
-        paddingHorizontal: 14,
-        paddingVertical: 7,
+        paddingHorizontal: look === "underline" ? 10 : 14,
+        paddingVertical: look === "underline" ? 15 : 7,
+        ...(look === "stretch" ? { flex: 1 } : {}),
         ...(pill ? { borderRadius: 999, borderWidth: 1, borderColor: first.border } : {}),
       }}
     >
+      {icon !== undefined ? (
+        <View ref={glyph} style={{ opacity: first.icon }}>
+          <Ionicons name={icon} size={16} color={c.text} />
+        </View>
+      ) : null}
       {dot !== undefined ? (
         // A thin ring keeps a light dot (yellow) visible on the highlight in dark mode.
         <View

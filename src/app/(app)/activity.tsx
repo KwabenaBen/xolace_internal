@@ -9,12 +9,15 @@ import { calendarDaysBetween, shortDay } from "@convex/lib/dates";
 
 import { ActivityRow } from "@/components/activity/activity-row";
 import { entryTarget, type ActivityItem } from "@/components/activity/describe";
+import { useActivitySince } from "@/components/activity/use-activity-seen";
 import { Avatar, pastelFor } from "@/components/people/avatar";
 import { DetailPage, useGoBack, usePageSize } from "@/components/ui/detail-page";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionTitle } from "@/components/ui/panel";
 import { PillButton } from "@/components/ui/pill-button";
 import { fonts, usePageColors } from "@/components/ui/theme";
+import { WebActivity } from "@/components/web/activity/web-activity";
+import { useIsDesktop } from "@/lib/use-desktop";
 import { useNow } from "@/lib/use-now";
 
 const PAGE = 30;
@@ -31,9 +34,16 @@ function dayLabel(ms: number, now: number): string {
  * The team's activity: every change, who made it and when, newest first, grouped by day, from
  * the Board's red "team activity" tile. Everyone sees it (invite entries only reach
  * admins: the server leaves them out for members). Pick someone at the top to see only what they
- * did; tap an entry about a task or a feature to open it. Loads 30 at a time.
+ * did; tap an entry about a task or a feature to open it. Loads 30 at a time. On a wide browser
+ * window it's the website's page (WebActivity).
  */
 export default function ActivityScreen(): JSX.Element {
+  return useIsDesktop() ? <WebActivity /> : <PhoneActivity />;
+}
+
+function PhoneActivity(): JSX.Element {
+  // Reading here counts as having looked: the website's "new since you last looked" moves on.
+  useActivitySince();
   const router = useRouter();
   const goBack = useGoBack();
   const { s, content } = usePageSize();

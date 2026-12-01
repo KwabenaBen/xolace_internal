@@ -71,3 +71,6 @@ export function playOut(
 ): Promise<void> {
   return Promise.resolve();
 }
+
+/** A ring that keeps growing out from behind a dot and fading (a "Live" dot). Website only. */
+export function usePulse(_ref: RefObject<unknown>): void {}

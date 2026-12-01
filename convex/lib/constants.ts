@@ -53,3 +53,9 @@ export const RESET_CODE = { hours: 24, attempts: 5 } as const;
  */
 export const RESET_REJECTED_MESSAGE =
   "That reset code doesn't work. Check your email and the code, or ask an admin for a new one.";
+
+/**
+ * The Activity page (Phase 7, website): the sidebar counts changes since you last looked up to
+ * `unseenCap` (shown as "99+" past that), and "About me" follows at most `aboutTasks` tasks.
+ */
+export const ACTIVITY_LIMITS = { unseenCap: 100, aboutTasks: 400 } as const;

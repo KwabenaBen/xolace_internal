@@ -193,6 +193,14 @@ export default defineSchema({
     .index("by_actorId", ["actorId"])
     .index("by_taskId", ["taskId"]),
 
+  // When each person last had the Activity page open, for "new since you last looked" and the
+  // sidebar's count. Its own table, not a field on `users`: it changes on every visit, and every
+  // query that reads the team (most of them) would re-run with it.
+  activitySeen: defineTable({
+    userId: v.id("users"),
+    seenAt: v.number(),
+  }).index("by_userId", ["userId"]),
+
   invites: defineTable({
     email: v.string(), // normalised: trimmed + lower-case
     role: roleValidator,

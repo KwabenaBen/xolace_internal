@@ -26,3 +26,12 @@ export const SIDEBAR_WIDTH = 248;
 export const SIDEBAR_COLLAPSED_WIDTH = 64;
 /** The widest a page's content gets (tables can use it all). */
 export const PAGE_MAX_WIDTH = 1080;
+
+/**
+ * Stays in view at `top` while its scroll area scrolls (a CSS sticky; React Native Web passes it
+ * through, though React Native's style types don't list it). The parent must not clip (no
+ * `overflow: hidden`), or it sticks to the parent instead.
+ */
+export function sticky(top: number): { position: "relative"; top: number } {
+  return { position: "sticky", top } as unknown as { position: "relative"; top: number };
+}

@@ -21,6 +21,7 @@ import type * as http from "../http.js";
 import type * as invites from "../invites.js";
 import type * as lib_accounts from "../lib/accounts.js";
 import type * as lib_activity from "../lib/activity.js";
+import type * as lib_activityKinds from "../lib/activityKinds.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_constants from "../lib/constants.js";
 import type * as lib_dates from "../lib/dates.js";
@@ -63,6 +64,7 @@ declare const fullApi: ApiFromModules<{
   invites: typeof invites;
   "lib/accounts": typeof lib_accounts;
   "lib/activity": typeof lib_activity;
+  "lib/activityKinds": typeof lib_activityKinds;
   "lib/auth": typeof lib_auth;
   "lib/constants": typeof lib_constants;
   "lib/dates": typeof lib_dates;

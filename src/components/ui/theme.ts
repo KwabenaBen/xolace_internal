@@ -153,6 +153,7 @@ export const colors = {
   note: "#8a8a8f",
   holoCard: "#0b0b0d",
   lateCard: "#c2141b", // the late countdown card: deep enough for white text (5.9:1)
+  lime: "rgb(214,246,82)", // today on the website's My Tasks calendar (after calendar.me), ink text
 } as const;
 
 /** Each task status gets one of the sticker colours, with ink that passes 4.5:1 on it. */

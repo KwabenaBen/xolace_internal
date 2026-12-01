@@ -11,15 +11,25 @@ import { ExtensionRow } from "@/components/task/extension-row";
 import { SectionTitle } from "@/components/ui/panel";
 import { TaskRow } from "@/components/ui/task-row";
 import { fonts, usePageColors } from "@/components/ui/theme";
+import { WebMyTasks } from "@/components/web/my-tasks/web-my-tasks";
 import { useSignedInUser } from "@/lib/use-current-user";
+import { useIsDesktop } from "@/lib/use-desktop";
 import { useNow } from "@/lib/use-now";
 
 /**
- * Your work: reviews waiting on you (code to peer-review, submissions to verify), requests for
- * more time waiting on your decision (an admin's, or the admin task reviewer's for an admin's own
- * task), what you own, soonest deadline first, and what you've proposed.
+ * Your work. On a wide browser window it's the website layout's page
+ * (src/components/web/my-tasks/); on phones, this screen.
  */
 export default function MyTasksScreen(): JSX.Element {
+  return useIsDesktop() ? <WebMyTasks /> : <PhoneMyTasks />;
+}
+
+/**
+ * Your work on the phone: reviews waiting on you (code to peer-review, submissions to verify),
+ * requests for more time waiting on your decision (an admin's, or the admin task reviewer's for
+ * an admin's own task), what you own, soonest deadline first, and what you've proposed.
+ */
+function PhoneMyTasks(): JSX.Element {
   const data = useQuery(api.tasks.mine);
   const extensions = useQuery(api.extensions.pending);
   const reviews = useQuery(api.reviews.waiting);

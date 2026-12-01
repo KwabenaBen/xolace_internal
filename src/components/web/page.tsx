@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import {
+  useEffect,
   useRef,
   useState,
   type ComponentProps,
@@ -7,7 +8,7 @@ import {
   type JSX,
   type ReactNode,
 } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { usePageColors } from "@/components/ui/theme";
 
@@ -143,53 +144,106 @@ export function ActionButton({
   );
 }
 
+type TabBox = { x: number; y: number; width: number; height: number };
+
+function sameBox(a: TabBox | undefined, b: TabBox): boolean {
+  return (
+    a !== undefined && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
+  );
+}
+
 /**
  * Tabs whose highlight slides under the chosen one (GSAP, from wherever it is). Each tab shows a
- * count. Arrow keys aren't needed: each tab is its own button in the Tab order.
+ * count. `segmented` (the default) sits the tabs in one outlined capsule; `pills` makes each tab
+ * its own outlined pill (they wrap onto a second line when the row runs out), after the VOXIE
+ * reference's filter chips, with the highlight sliding between them. Arrow keys aren't needed:
+ * each tab is its own button in the Tab order.
+ *
+ * Where each tab sits is read from the page after every render, after a window resize and when a
+ * tab changes size: a tab can move without changing size (a tab appearing before it, a count
+ * gaining a digit, the row wrapping differently), which no layout event reports.
  */
 export function SlidingTabs<T extends string>({
   tabs,
   value,
   onChange,
   label,
+  variant = "segmented",
 }: {
   tabs: { value: T; label: string; count?: number }[];
   value: T;
   onChange: (value: T) => void;
   /** What the tabs choose, for screen readers. */
   label: string;
+  variant?: "segmented" | "pills";
 }): JSX.Element {
   const c = usePageColors();
-  const [boxes, setBoxes] = useState<Record<string, { x: number; width: number }>>({});
-  const pill = useRef<ComponentRef<typeof View>>(null);
+  const pills = variant === "pills";
+  // Re-render (and so re-measure) when the window changes size: the pills may wrap differently.
+  useWindowDimensions();
+  const [boxes, setBoxes] = useState<Record<string, TabBox>>({});
+  const elements = useRef(new Map<string, HTMLElement>());
+  const highlight = useRef<ComponentRef<typeof View>>(null);
+
+  const measure = () => {
+    setBoxes((prev) => {
+      let next = prev;
+      for (const [key, el] of elements.current) {
+        const box = {
+          x: el.offsetLeft,
+          y: el.offsetTop,
+          width: el.offsetWidth,
+          height: el.offsetHeight,
+        };
+        if (!sameBox(next[key], box)) next = { ...next, [key]: box };
+      }
+      return next;
+    });
+  };
+  // After every render, once the browser has laid the page out (so reading the tabs' places costs
+  // nothing extra); unchanged boxes keep `prev`, so it settles at once.
+  useEffect(measure);
+
   const box = boxes[value];
-  useTweenTo(pill, box !== undefined ? { x: box.x, width: box.width, opacity: 1 } : { opacity: 0 });
+  useTweenTo(
+    highlight,
+    box === undefined
+      ? { opacity: 0 }
+      : pills
+        ? { x: box.x, y: box.y, width: box.width, height: box.height, opacity: 1 }
+        : { x: box.x, width: box.width, opacity: 1 }
+  );
 
   return (
     <View
       accessibilityRole="tablist"
       aria-label={label}
-      style={{
-        flexDirection: "row",
-        alignSelf: "flex-start",
-        padding: 4,
-        borderRadius: 999,
-        borderWidth: 1,
-        borderColor: c.hairline,
-        backgroundColor: c.panel,
-      }}
+      style={
+        pills
+          ? { flexDirection: "row", flexWrap: "wrap", gap: 8, flexShrink: 1 }
+          : {
+              flexDirection: "row",
+              alignSelf: "flex-start",
+              padding: 4,
+              borderRadius: 999,
+              borderWidth: 1,
+              borderColor: c.hairline,
+              backgroundColor: c.panel,
+            }
+      }
     >
       <View
-        ref={pill}
+        ref={highlight}
         style={{
           position: "absolute",
-          top: 4,
-          bottom: 4,
+          top: 0,
           left: 0,
           width: 0,
+          height: 0,
           opacity: 0,
           borderRadius: 999,
           backgroundColor: c.accent,
+          ...(pills ? {} : { top: 4, height: undefined, bottom: 4 }),
         }}
       />
       {tabs.map((tab) => (
@@ -197,76 +251,92 @@ export function SlidingTabs<T extends string>({
           key={tab.value}
           label={tab.label}
           count={tab.count}
+          pill={pills}
           selected={tab.value === value}
           onPress={() => onChange(tab.value)}
-          onMeasure={(x, width) =>
-            setBoxes((prev) =>
-              prev[tab.value]?.x === x && prev[tab.value]?.width === width
-                ? prev
-                : { ...prev, [tab.value]: { x, width } }
-            )
-          }
+          onElement={(el) => {
+            if (el === null) elements.current.delete(tab.value);
+            else elements.current.set(tab.value, el);
+          }}
+          onResize={measure}
         />
       ))}
     </View>
   );
 }
 
-/** One tab: its words ease to the highlight's colour as the highlight slides under them. */
+/**
+ * One tab: its words ease to the highlight's colour as the highlight slides under them, and to
+ * the page's ink while it's hovered or focused. As a pill it has its own outline, which darkens
+ * on hover or focus and takes the highlight's colour when chosen.
+ */
 function Tab({
   label,
   count,
+  pill,
   selected,
   onPress,
-  onMeasure,
+  onElement,
+  onResize,
 }: {
   label: string;
   count?: number;
+  pill: boolean;
   selected: boolean;
   onPress: () => void;
-  onMeasure: (x: number, width: number) => void;
+  /** The tab's element on the page (a React Native Web view is its DOM node), for measuring. */
+  onElement: (el: HTMLElement | null) => void;
+  onResize: () => void;
 }): JSX.Element {
   const c = usePageColors();
   const [hovered, hover] = useHover();
-  // The words' colour is GSAP's once on screen; React only gives the first one.
-  const [initiallySelected] = useState(selected);
+  const [focused, setFocused] = useState(false);
+  const lit = hovered || focused;
+  // The colours are GSAP's once on screen; React only gives the first ones.
+  const [first] = useState(() => ({
+    words: selected ? c.accentText : c.muted,
+    border: selected ? c.accent : c.hairline,
+  }));
+  const tab = useRef<ComponentRef<typeof Pressable> | null>(null);
   const words = useRef<ComponentRef<typeof Text>>(null);
   const number = useRef<ComponentRef<typeof Text>>(null);
-  useTweenTo(words, { color: selected ? c.accentText : hovered ? c.text : c.muted }, 0.28);
+  useTweenTo(words, { color: selected ? c.accentText : lit ? c.text : c.muted }, 0.28);
   useTweenTo(number, { color: selected ? c.accentText : c.muted }, 0.28);
+  useTweenTo(
+    tab,
+    pill ? { borderColor: selected ? c.accent : lit ? c.text : c.hairline } : {},
+    0.28
+  );
 
   return (
     <Pressable
+      ref={(el) => {
+        tab.current = el;
+        onElement(el as unknown as HTMLElement | null);
+      }}
       accessibilityRole="tab"
       accessibilityState={{ selected }}
       // React Native Web doesn't turn accessibilityState into aria-selected for tabs.
       aria-selected={selected}
       onPress={onPress}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       {...hover}
-      onLayout={(e) => onMeasure(e.nativeEvent.layout.x, e.nativeEvent.layout.width)}
+      onLayout={onResize}
       style={{
         flexDirection: "row",
         alignItems: "center",
         gap: 6,
         paddingHorizontal: 14,
         paddingVertical: 7,
+        ...(pill ? { borderRadius: 999, borderWidth: 1, borderColor: first.border } : {}),
       }}
     >
-      <Text
-        ref={words}
-        style={{
-          ...webType.small,
-          fontWeight: "600",
-          color: initiallySelected ? c.accentText : c.muted,
-        }}
-      >
+      <Text ref={words} style={{ ...webType.small, fontWeight: "600", color: first.words }}>
         {label}
       </Text>
       {count !== undefined ? (
-        <Text
-          ref={number}
-          style={{ ...webType.tiny, color: initiallySelected ? c.accentText : c.muted }}
-        >
+        <Text ref={number} style={{ ...webType.tiny, color: first.words }}>
           {count}
         </Text>
       ) : null}

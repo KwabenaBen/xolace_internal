@@ -129,11 +129,16 @@ src/components/          Shared UI (Screen, OfflineBanner, ErrorScreen (the sign
                          (the "liquid arrow" Open button: SVG goo filter + GSAP; .tsx = plain
                          fallback), motion.web.ts (useHoverLift, useTweenTo, useGrowIn,
                          usePressScale, useEnterFrom, playOut, useWebReducedMotion; motion.ts
-                         = no-ops), page.tsx (WebPage, Breadcrumb, ActionButton, SlidingTabs),
+                         = no-ops), page.tsx (WebPage, Breadcrumb, ActionButton, SlidingTabs: one
+                         segmented capsule, or separate `pills`),
                          task-table.tsx (TaskTable), feature/web-feature.tsx (the computer's
                          feature page), task/web-task.tsx (the task's side panel),
                          logs/ (the computer's Logs page and a person's logs: web-logs.tsx,
-                         web-person-logs.tsx, log-parts.tsx),
+                         web-person-logs.tsx, log-parts.tsx), my-tasks/ (the computer's My
+                         Tasks, after the Filko, VOXIE and calendar.me pins: web-my-tasks.tsx,
+                         my-tasks-data.ts (the headline, up next, waiting items, filters, calendar
+                         maths), my-tasks-hero.tsx, waiting-cards.tsx, assigned-list.tsx,
+                         deadline-calendar.tsx, my-proposals.tsx, working-on-bar.tsx),
                          use-hover.ts, board/ (the computer's Board, after the
                          "Learnify" Pinterest dashboard: web-board.tsx, board-header.tsx (search),
                          feature-card.tsx, coming-up-table.tsx, next-up-card.tsx, glance-card.tsx,
@@ -411,9 +416,11 @@ Aliases: `@/…` → `src/…`, `@convex/…` → `convex/…` (e.g. `@convex/_g
 - **The website layout** (`useIsDesktop()`: web and ≥ 1000 px; phones and the iPhone app are
   unchanged): `(app)/_layout.tsx` puts the `Sidebar` beside the stack and hides the tab bar; form
   screens open as dialogs (`Screen`'s `dialogTitle`; `transparentModal` keeps the page visible);
-  a `Sheet` becomes a centred dialog; the Board route renders `WebBoard`, the feature route
-  `WebFeature`, and the task route (also a `transparentModal` there) `WebTaskPanel`, a side panel
-  over the page it was opened from. The sidebar keeps a 64 px strip in the layout and slides open
+  a `Sheet` becomes a centred dialog; the Board route renders `WebBoard`, the My Tasks route
+  `WebMyTasks`, the feature route `WebFeature`, and the task route (also a `transparentModal`
+  there) `WebTaskPanel`, a side panel over the page it was opened from. A list of many small
+  pieces (a calendar's days, table rows) reads `usePageColors()` once and passes the colours down:
+  the hook reads 16 CSS variables, which adds up across 40 cells. The sidebar keeps a 64 px strip in the layout and slides open
   **over** the page while hovered or focused (the user's choice, 14 Nov), so the page never
   reflows. Layout breakpoints read the **window** width, never the sidebar's, and sizes are
   percentages/flex. Don't drive layout from `onLayout` (it re-renders React on every frame of a
@@ -608,7 +615,8 @@ UX, security) and write the findings up before moving on.
     project; the website on **EAS Hosting** (`eas deploy`, which serves every path to the app).
     `users.pushToken` holds one device per person, cleared on sign-out and deactivation.
   - _Website layouts:_ My Tasks, Admin, the waiting page and Activity get website designs in
-    Phase 7 (ask the user for references per screen first).
+    Phase 7 (ask the user for references per screen first). My Tasks: built 1 Dec on
+    `cadence-phase-7-mytasksscreen` from the user's Filko, VOXIE and calendar.me pins.
   - _Password reset:_ an **admin-issued one-time reset code**: an admin taps Reset password on
     a person's People card and gets a code to hand over, like invite codes. No email (Resend
     stays postponed).

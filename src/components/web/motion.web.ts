@@ -19,19 +19,20 @@ export function useWebReducedMotion(): boolean {
 /** Same as motion.ts's (the app's no-op version). */
 type LiftOptions = {
   y?: number;
+  rotate?: number;
   shadow?: { rest: string; lifted: string };
 };
 
 /**
- * Lifts a card while it's hovered or focused: it rises a few pixels and its shadow grows, eased
- * with GSAP (out quickly, back softly). GSAP owns the card's `transform` and `box-shadow` from
- * then on, so the card's own style must not set them. Reduce Motion: only the shadow changes, at
- * once.
+ * Lifts a card while it's hovered or focused: it rises a few pixels (and tilts, with `rotate`)
+ * and its shadow grows, eased with GSAP (out quickly, back softly). GSAP owns the card's
+ * `transform` and `box-shadow` from then on, so the card's own style must not set them. Reduce
+ * Motion: only the shadow changes, at once.
  */
 export function useHoverLift(
   ref: RefObject<unknown>,
   active: boolean,
-  { y = -4, shadow }: LiftOptions = {}
+  { y = -4, rotate = 0, shadow }: LiftOptions = {}
 ): void {
   const reduceMotion = useWebReducedMotion();
   // The state last put on screen; null until the first one (which is instant).
@@ -44,6 +45,7 @@ export function useHoverLift(
     shown.current = active;
     const vars: gsap.TweenVars = {
       y: active && !reduceMotion ? y : 0,
+      ...(rotate !== 0 ? { rotation: active && !reduceMotion ? rotate : 0 } : {}),
       ...(shadow !== undefined ? { boxShadow: active ? shadow.lifted : shadow.rest } : {}),
     };
     if (instant) gsap.set(card, vars);
@@ -130,8 +132,16 @@ export function usePressScale(ref: RefObject<unknown>): {
   };
 }
 
-/** Plays an element in from `from` (e.g. off to the right, transparent) when it first appears. */
-export function useEnterFrom(ref: RefObject<unknown>, from: TweenValues, duration = 0.5): void {
+/**
+ * Plays an element in from `from` (e.g. off to the right, transparent) when it first appears,
+ * after `delay` seconds (to stagger a row of cards).
+ */
+export function useEnterFrom(
+  ref: RefObject<unknown>,
+  from: TweenValues,
+  duration = 0.5,
+  delay = 0
+): void {
   const reduceMotion = useWebReducedMotion();
   const fromKey = JSON.stringify(from);
   useLayoutEffect(() => {
@@ -140,12 +150,13 @@ export function useEnterFrom(ref: RefObject<unknown>, from: TweenValues, duratio
     const tween = gsap.from(el, {
       ...(JSON.parse(fromKey) as TweenValues),
       duration,
+      delay,
       ease: "power3.out",
     });
     return () => {
       tween.revert();
     };
-  }, [ref, fromKey, duration, reduceMotion]);
+  }, [ref, fromKey, duration, delay, reduceMotion]);
 }
 
 /** Plays elements out to `to`, then resolves (e.g. before closing a panel). */

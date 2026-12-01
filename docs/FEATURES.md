@@ -528,6 +528,47 @@ Besides the Board there are four tabs; the Admin tab appears only for admins.
 | Settings            | You and the team          | The **Dark mode** switch on a clay scene of a house on a hill: turning it on plays a sunset (the sun goes down, lights come on, the icons light up one by one) and switches the whole app to black; off brings the day and the off-white back. You can also drag across the sky to move the sun. Your choice is kept on this phone. Then five rows: Notifications (the morning digest time), Daily log reminder (its time), People (how many), Team rules (who verifies the admin's tasks) and **Account & security**, which opens your name, title, role, email and time zone, and **Sign out**. An admin taps Notifications or Daily log reminder to change that time: a grid of the day's hours (times are whole hours). **People** and **Team rules** open their pages (below). |
 | Admin (admins only) | Running the team          | **To verify** (submitted tasks yours to verify), **Ready to go live** (features whose tasks are all verified; each opens its page, where **Mark as live** is), **More time to decide** (requests for more time that are yours to decide), **Proposals to review** and a **New feature** button. Invites live on the People page (Settings → People).                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
+### My Tasks on a computer
+
+On a computer, My Tasks is a page built from three designs the team picked on Pinterest (a
+learning dashboard called Filko, a podcast app called VOXIE and a calendar app). It shows the same
+things as the phone's tab, laid out for a big screen. Every task, card and request opens in the
+side panel over the page.
+
+- **The banner** says good morning (afternoon, evening) and sums up your week in one big line,
+  with its key words under a yellow marker: how many tasks are due this week, else how many are
+  late, else that nothing's due this week, else that you're all caught up. Only tasks in your hands
+  count (not those with a reviewer or a verifier). The line under it says if one is already late
+  and how many things are waiting on you. **Open the next one** (a liquid button) opens your next
+  deadline. Beside it, your **next three deadlines** stand as tall numbered cards (01, 02, 03),
+  each with its feature, when it's due (red when late) and an icon for its type; the third runs off
+  the banner's edge. Pointing at a card lifts and tilts it. With nothing in your hands, a green
+  "All clear" card stands there instead, and the button opens the Board.
+- **Waiting on you** appears when something is: peer reviews, tasks to verify and requests for
+  more time that are yours to decide. The first two are big yellow and orange cards: who asked
+  (their avatar and name), what it is and when, the task, a line drawing, and a liquid **Review**,
+  **Verify** or **Decide** button. Anything more comes as smaller coloured cards. Each opens its
+  task, where you decide.
+- **Assigned to me** lists your tasks, soonest deadline first, with verified ones at the end. Pills
+  above it filter by status (**All**, then each status you have, with counts); the highlight slides
+  to the one you pick. Each row shows a square in the status's colour with an icon for the task's
+  type, the task, its feature, type and priority (urgent in red), its status, progress and when
+  it's due. **Open the Board** is on the right.
+- **The calendar** shows the month, Monday first: today circled in lime, and a dot under each day
+  with your deadlines (red when one is late). Click a day with a dot to see only the tasks due that
+  day (a lime chip above the list says which; its ✕, or clicking the day again, shows every day).
+  The arrows change the month.
+- **My proposals** (when you have any) groups what you've suggested into **Waiting for an admin**
+  and **Declined** (with the reason). Members also get a yellow **Got an idea for the team?** card
+  that opens the task form.
+- **The bar along the bottom** (when you're working on something) shows the task in progress with
+  the nearest deadline, its progress as a bar and when it's due. **Post an update** opens the
+  update card over the page; the round button opens the task.
+- **Window sizes:** in a very wide window (1,400 pixels or more) the calendar and proposals sit in
+  a column beside the rest; narrower, they sit side by side under the list. In the narrowest
+  website window the banner's line and the cards' drawings get a little smaller. Below 1,000
+  pixels it's the phone's tab.
+
 ## Logs
 
 Everyone writes a short log each weekday; weekends are optional. Everyone can read everyone's

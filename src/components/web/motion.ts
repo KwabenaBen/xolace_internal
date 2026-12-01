@@ -4,6 +4,8 @@ import type { RefObject } from "react";
 export type LiftOptions = {
   /** How far it rises, in px (negative is up). */
   y?: number;
+  /** How far it tilts while lifted, in degrees (negative leans left). */
+  rotate?: number;
   /** Its shadow at rest and lifted (CSS box-shadow, the same shape so it can blend). */
   shadow?: { rest: string; lifted: string };
 };
@@ -50,11 +52,15 @@ export function usePressScale(_ref: RefObject<unknown>): {
   return {};
 }
 
-/** Plays an element in from `from` (e.g. off to the right, transparent) when it first appears. Website only. */
+/**
+ * Plays an element in from `from` (e.g. off to the right, transparent) when it first appears,
+ * after `delay` seconds (to stagger a row of cards). Website only.
+ */
 export function useEnterFrom(
   _ref: RefObject<unknown>,
   _from: TweenValues,
-  _duration?: number
+  _duration?: number,
+  _delay?: number
 ): void {}
 
 /** Plays elements out to `to`, then resolves (e.g. before closing a panel). The app: at once. */

@@ -141,7 +141,15 @@ src/components/          Shared UI (Screen, OfflineBanner, ErrorScreen (the sign
                          segmented capsule (`stretch` fills the row), separate `pills`, or an
                          `underline` row with icons),
                          task-table.tsx (TaskTable), feature/web-feature.tsx (the computer's
-                         feature page), task/ (the task's side panel: web-task.tsx; its cards,
+                         feature page), person/ (one person's work on a feature, after the
+                         Crextio, Polysure and AIZCRM pins: web-person.tsx, person-data.ts (the
+                         work split, deadlines in order, the ring's countdown, the timeline's
+                         span, what's left to deliver, how a review stands, the week of logs),
+                         person-header.tsx (name, pills, big numbers, the glow), person-card.tsx,
+                         person-parts.tsx (PanelCard, CardTitle, RoundButton), progress-card.tsx
+                         (ProgressCard, NextDeadlineCard: the ring), task-cards.tsx,
+                         deadlines-card.tsx (the timeline), deliver-card.tsx, reviewing-cards.tsx,
+                         week-card.tsx), task/ (the task's side panel: web-task.tsx; its cards,
                          after the Task Management and GetDone pins: card-parts.tsx (TaskCard,
                          CardHead, QuoteBox, ProofChip, CriteriaRows, CriteriaProgress,
                          WideButton, NoteField…), task-notice.tsx, review-card.tsx,
@@ -453,7 +461,7 @@ Aliases: `@/…` → `src/…`, `@convex/…` → `convex/…` (e.g. `@convex/_g
   screens open as dialogs (`Screen`'s `dialogTitle`; `transparentModal` keeps the page visible);
   a `Sheet` becomes a centred dialog; the Board route renders `WebBoard`, the My Tasks route
   `WebMyTasks`, the Admin route `WebAdmin`, the Activity route `WebActivity`, the Board lists route (`board/[view]`) `WebBoardList`, the Settings tab `WebReminders` and
-  its pages `WebPeople`, `WebTeamRules`, `WebAccount` (one frame, `WebSettingsFrame`), the feature route `WebFeature`, and the task route (also a `transparentModal`
+  its pages `WebPeople`, `WebTeamRules`, `WebAccount` (one frame, `WebSettingsFrame`), the feature route `WebFeature`, its person route (`features/[featureId]/people/[userId]`) `WebPerson`, and the task route (also a `transparentModal`
   there) `WebTaskPanel`, a side panel over the page it was opened from. A list of many small
   pieces (a calendar's days, table rows) reads `usePageColors()` once and passes the colours down:
   the hook reads 16 CSS variables, which adds up across 40 cells. The sidebar keeps a 64 px strip in the layout and slides open
@@ -662,7 +670,9 @@ UX, security) and write the findings up before moving on.
     (Settings, People, Team rules, Account; `6116f4a`): from the phone's own Clay Relight and
     People designs (the user's choice). The task panel's cards (notices, more time, the review,
     the history) come from the user's Task Management and GetDone pins, on
-    `cadence-phase-7-taskcardsscreen`.
+    `cadence-phase-7-taskcardsscreen` (`c6d9316`). A person's work on a feature comes from their
+    Crextio, Polysure and AIZCRM pins, with what the mockup added (last active, the next-deadline
+    ring, the deadlines timeline, their week of logs), on `cadence-phase-7-personscreen`.
   - _Password reset:_ an **admin-issued one-time reset code**: an admin taps Reset password on
     a person's People card and gets a code to hand over, like invite codes. No email (Resend
     stays postponed).

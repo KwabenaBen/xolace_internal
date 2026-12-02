@@ -436,6 +436,42 @@ to see what they're doing for that feature:
 - What they log each day is on their logs page (Logs), and the proof they submit on each task's
   page.
 
+On a computer the page is laid out like a dashboard (from the team's Crextio, Polysure and AIZCRM
+pins):
+
+- **The top** shows where you are ("Board › the feature › the person"; each step opens) and a
+  **Daily logs** button. Under it, their name in big letters, their title and role on the feature
+  (the feature's name opens it), and a row of pills sharing out their tasks: **Verified**, **With
+  a reviewer**, **In their hands** (striped) and **Blocked** (ringed in red). On the right, big
+  numbers: tasks, verified, and code tasks they review. A soft light in their colour sits behind
+  the top of the page.
+- **Their card** is a tall card in their own colour (the same as their avatar) with their
+  initials large, their role, and when they were last active (the dot pulses if it was in the
+  last few minutes). A deactivated person's card is grey.
+- **Progress**: their average, then a bar per task filled to its progress, its deadline under it
+  (red when late).
+- **Next deadline**: a ring for their most urgent open task, filled by how much of its time has
+  gone (red and full once it's late), with the days left or late in the middle; the arrows step
+  through their other open tasks, and the corner button opens it. Green "All verified" once
+  everything is done.
+- **Their tasks** as pastel cards: title and type, progress in large type, status and deadline (a
+  black chip when late), and an arrow; a card lifts when pointed at and opens the task.
+- **Deadlines**: a timeline with each task as a bar in its status colour, from when it was set to
+  its deadline (a verified one, to when it was verified); the days since a missed deadline are
+  hatched in red, with a line for today and a dashed one for the feature's own deadline.
+- Pointing at a task anywhere (its bar, card or timeline row) picks it out in all three; until
+  then the ring's task is the one picked out.
+- **To deliver**, on a dark card: every acceptance criterion across their tasks (open tasks
+  first), ticked and struck through once its task is verified, with a count of how many are
+  delivered; the first five show until **Show all**.
+- **Reviewing**: a card per code task they peer-review, with its status (yellow "Waiting on
+  <them>" when it is), owner and deadline, and **Review now** when it's yours to review, **Code
+  approved** once approved, else **Open**. Each opens the task.
+- **This week**: Monday to Friday of their daily logs, each day's mark (logged, missed, not yet)
+  and the start of what they wrote; the arrow opens all their logs.
+- Someone who only reviews on the feature sees their card beside a short summary of what they
+  review. In a narrower window (under 1400 px wide), the checklist and reviews move under the rest.
+
 ### The task page
 
 From top to bottom:

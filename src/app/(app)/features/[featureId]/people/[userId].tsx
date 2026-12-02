@@ -20,18 +20,38 @@ import {
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel, SectionTitle } from "@/components/ui/panel";
 import { colors, fonts, usePageColors } from "@/components/ui/theme";
+import { WebPerson } from "@/components/web/person/web-person";
+import { useIsDesktop } from "@/lib/use-desktop";
 import { useNow } from "@/lib/use-now";
 
 /**
- * One person's work on one feature (from the feature page's Who's on it): their tasks there with
- * status, deadline, progress and what each must deliver, the code tasks they review, and the way
- * to their daily logs (the proof they submit is on each task's page).
+ * One person's work on one feature. On a wide browser window it's the website layout's page
+ * (src/components/web/person/); everywhere else, the phone's.
  */
 export default function FeaturePersonScreen(): JSX.Element {
   const { featureId, userId } = useLocalSearchParams<{
     featureId: Id<"features">;
     userId: Id<"users">;
   }>();
+  return useIsDesktop() ? (
+    <WebPerson featureId={featureId} userId={userId} />
+  ) : (
+    <PhonePerson featureId={featureId} userId={userId} />
+  );
+}
+
+/**
+ * One person's work on one feature (from the feature page's Who's on it): their tasks there with
+ * status, deadline, progress and what each must deliver, the code tasks they review, and the way
+ * to their daily logs (the proof they submit is on each task's page).
+ */
+function PhonePerson({
+  featureId,
+  userId,
+}: {
+  featureId: Id<"features">;
+  userId: Id<"users">;
+}): JSX.Element {
   const data = useQuery(api.features.get, { featureId });
   const router = useRouter();
   const goBack = useGoBack();

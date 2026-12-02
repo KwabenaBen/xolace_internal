@@ -20,15 +20,11 @@ import { isPlanLocked } from "@convex/lib/validators";
 import type { TaskView, UserSummary } from "@convex/lib/views";
 
 import { Avatar, pastelFor } from "@/components/people/avatar";
-import { CriteriaList } from "@/components/task/criteria-list";
 import { decidedBy } from "@/components/task/deciders";
-import { ExtensionPanel } from "@/components/task/extension-panel";
 import { ExtensionSheet } from "@/components/task/extension-sheet";
-import { TaskBanner } from "@/components/task/task-panels";
-import { TaskHistory } from "@/components/task/task-history";
 import { UpdateSheet } from "@/components/task/update-sheet";
-import { ReviewPanel } from "@/components/task/review-panel";
 import { ReviewSheet } from "@/components/task/review-sheet";
+import { reviewOutcome } from "@/components/task/use-review-decision";
 import {
   lockedNote,
   nextReviewStep,
@@ -53,6 +49,12 @@ import { ActionButton } from "../page";
 import { useHover } from "../use-hover";
 import { webType } from "../web-theme";
 
+import { CriteriaRows } from "./card-parts";
+import { WebExtensionCard } from "./extension-card";
+import { WebHistoryCard } from "./history-card";
+import { WebReviewCard } from "./review-card";
+import { TaskNotice } from "./task-notice";
+
 /** The panel's width beside the page; expanded, it takes the whole page area. */
 const PANEL_WIDTH = 760;
 
@@ -72,9 +74,12 @@ function useClose(): () => void {
  * A task on the website layout: a panel that slides in from the right over the page it was opened
  * from (which stays put, dimmed), as planned with the team. Esc, the ✕ or a click outside slides
  * it away; the expand button grows it to the whole page area and back. Inside, in the Board's
- * style: the title and its status, the buttons for what you can do, the time and progress card in
- * the feature's pastel, the people on it, the description, the acceptance criteria, and the
- * history with comments. The phone keeps its own page (tasks/[taskId]/index.tsx).
+ * style: the title and its status, the buttons for what you can do, the notices (declined,
+ * waiting for an admin, counts as late), the request for more time and the review as cards
+ * (after the Task Management and GetDone pins: extension-card.tsx, review-card.tsx), the time and
+ * progress card in the feature's pastel, the people on it, the description, the acceptance
+ * criteria, and the history with its progress chart and comments (history-card.tsx). The phone
+ * keeps its own page (tasks/[taskId]/index.tsx).
  */
 export function WebTaskPanel({ taskId }: { taskId: string }): JSX.Element {
   const c = usePageColors();
@@ -426,6 +431,13 @@ function TaskContent({
   const step = nextReviewStep(reviews);
   // No review button right now (blocked, no reviewer or verifier…): say why in its place.
   const cantSubmit = reviewBlocker(task, reviews, canUpdate);
+  // Once the code is approved, Submit for verification sits on the review card (its next step),
+  // not up with the other buttons.
+  const submitInCard =
+    step === "submit" &&
+    reviews !== undefined &&
+    reviewOutcome(task, reviews, task.ownerId === user._id)?.kind === "approved";
+  const topStep = submitInCard ? null : step;
 
   const edit = () =>
     router.push({ pathname: "/tasks/[taskId]/edit", params: { taskId: task._id } });
@@ -463,14 +475,14 @@ function TaskContent({
         {task.acceptanceCriteria.length === 0 ? (
           <Text style={{ ...webType.body, color: c.muted }}>None yet.</Text>
         ) : (
-          <CriteriaList
+          <CriteriaRows
+            c={c}
             criteria={task.acceptanceCriteria}
-            verified={task.status === "verified"}
-            size="large"
+            ticks={task.status === "verified" ? task.acceptanceCriteria.map(() => true) : undefined}
           />
         )}
       </Section>
-      <TaskHistory s={1} taskId={task._id} canComment={!isDeclined} />
+      <WebHistoryCard taskId={task._id} canComment={!isDeclined} />
     </>
   );
   const side = (
@@ -497,6 +509,61 @@ function TaskContent({
     </>
   );
 
+  // The notices and the request cards: above everything, or atop the reading column when wide.
+  const cards = (
+    <>
+      {isDeclined ? (
+        <TaskNotice
+          tone="declined"
+          title="Proposal declined"
+          chip="Closed"
+          body={task.declineReason ?? "No reason given."}
+        />
+      ) : null}
+      {isProposal ? (
+        <TaskNotice
+          tone="waiting"
+          title={isAdmin ? "Waiting for your review" : "Waiting for an admin"}
+          chip={isAdmin ? "Yours" : "Proposal"}
+          body={
+            isAdmin
+              ? "Approve it to set the owner, deadline and final acceptance criteria, or decline it with a reason."
+              : "The owner, deadline and final acceptance criteria are set when an admin approves it."
+          }
+        />
+      ) : null}
+      {isLive && task.countsAsLate ? (
+        <TaskNotice
+          tone="late"
+          title="Counts as late"
+          chip="On the record"
+          body="Its deadline was pushed back close to when it was due, or not for a scope change. It stays on the record."
+        />
+      ) : null}
+      {isLive && extensions !== undefined && pending !== undefined ? (
+        <WebExtensionCard
+          key={pending._id}
+          data={extensions}
+          pending={pending}
+          featureDeadline={feature.deadline}
+          windowHours={windowHours}
+          now={now}
+          myId={user._id}
+          alreadyLate={task.countsAsLate}
+          approveBlock={facts.approveBlock}
+        />
+      ) : null}
+      {isLive && reviews !== undefined ? (
+        <WebReviewCard
+          task={task}
+          reviews={reviews}
+          now={now}
+          onSubmit={submitInCard ? () => onOpenSheet("submit") : undefined}
+        />
+      ) : null}
+    </>
+  );
+
   return (
     <ScrollView
       style={{ flex: 1 }}
@@ -514,6 +581,7 @@ function TaskContent({
         </View>
         <Text
           accessibilityRole="header"
+          aria-level={1}
           style={{
             fontFamily: fonts.black,
             fontSize: 32,
@@ -530,18 +598,18 @@ function TaskContent({
       {canUpdate || (isAdmin && !isDeclined) ? (
         <View style={{ gap: 10 }}>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-            {canUpdate && step !== null ? (
+            {canUpdate && topStep !== null ? (
               <ActionButton
-                label={step === "peer" ? "Ask for a peer review" : "Submit for verification"}
-                icon={step === "peer" ? "git-pull-request-outline" : "checkmark-done-outline"}
-                onPress={() => onOpenSheet(step)}
+                label={topStep === "peer" ? "Ask for a peer review" : "Submit for verification"}
+                icon={topStep === "peer" ? "git-pull-request-outline" : "checkmark-done-outline"}
+                onPress={() => onOpenSheet(topStep)}
               />
             ) : null}
             {canUpdate ? (
               <ActionButton
                 label="Post an update"
                 icon="pulse-outline"
-                variant={step !== null ? "secondary" : "primary"}
+                variant={topStep !== null ? "secondary" : "primary"}
                 onPress={() => onOpenSheet("update")}
               />
             ) : null}
@@ -571,69 +639,23 @@ function TaskContent({
         </View>
       ) : null}
 
-      {isDeclined ? (
-        <TaskBanner
-          s={1}
-          tone="declined"
-          title="Proposal declined"
-          body={task.declineReason ?? "No reason given."}
-        />
-      ) : null}
-      {isProposal ? (
-        <TaskBanner
-          s={1}
-          tone="waiting"
-          title={isAdmin ? "Waiting for your review" : "Waiting for an admin"}
-          body={
-            isAdmin
-              ? "Approve it to set the owner, deadline and final acceptance criteria, or decline it with a reason."
-              : "The owner, deadline and final acceptance criteria are set when an admin approves it."
-          }
-        />
-      ) : null}
-      {isLive && task.countsAsLate ? (
-        <TaskBanner
-          s={1}
-          tone="late"
-          title="Counts as late"
-          body="An extension was asked for close to its deadline, or wasn't a scope change. It stays on the record."
-        />
-      ) : null}
-      {isLive && extensions !== undefined && pending !== undefined ? (
-        <ExtensionPanel
-          key={pending._id}
-          s={1}
-          data={extensions}
-          pending={pending}
-          featureDeadline={feature.deadline}
-          windowHours={windowHours}
-          now={now}
-          myId={user._id}
-          alreadyLate={task.countsAsLate}
-          approveBlock={facts.approveBlock}
-        />
-      ) : null}
-      {isLive && reviews !== undefined ? (
-        <ReviewPanel
-          key={reviews.pending?._id ?? "none"}
-          s={1}
-          task={task}
-          reviews={reviews}
-          now={now}
-        />
-      ) : null}
-
-      {twoColumns ? (
-        <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 24 }}>
-          <View style={{ flex: 1, minWidth: 0, gap: 20 }}>{reading}</View>
-          <View style={{ width: 360, gap: 20 }}>{side}</View>
-        </View>
-      ) : (
-        <>
-          {side}
+      {/* One tree for both layouts, so expanding never remounts the cards (a verifier's ticks,
+          a half-written note or comment stay): narrow, the time and people sit between the
+          cards and the reading; wide, they move to their own column on the right. */}
+      <View
+        style={
+          twoColumns
+            ? { flexDirection: "row", alignItems: "flex-start", gap: 24 }
+            : { flexDirection: "column" }
+        }
+      >
+        <View style={twoColumns ? { flex: 1, minWidth: 0, gap: 20 } : { gap: 20 }}>
+          {cards}
+          {twoColumns ? null : side}
           {reading}
-        </>
-      )}
+        </View>
+        {twoColumns ? <View style={{ width: 360, gap: 20 }}>{side}</View> : null}
+      </View>
     </ScrollView>
   );
 }
@@ -684,6 +706,7 @@ function Section({
       <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
         <Text
           accessibilityRole="header"
+          aria-level={2}
           style={{ fontFamily: fonts.extraBold, fontSize: 16, letterSpacing: -0.3, color: c.text }}
         >
           {title}

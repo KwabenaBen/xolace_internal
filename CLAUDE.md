@@ -104,7 +104,9 @@ src/components/          Shared UI (Screen, OfflineBanner, ErrorScreen (the sign
                          OwnerActions), update-sheet.tsx + progress-slider.tsx (the owner's
                          update; the drag bar), extension-sheet.tsx (ask for more time),
                          extension-panel.tsx (a waiting request; the decider's buttons,
-                         Withdraw for the asker), deciders.ts (who decides, in words),
+                         Withdraw for the asker), use-extension-decision.ts and
+                         use-review-decision.ts (the decisions' logic, shared with the website's
+                         cards so they can't drift), deciders.ts (who decides, in words),
                          review-sheet.tsx (the owner's Ask for a peer review / Submit for
                          verification: note + link), review-panel.tsx (the review card: a
                          waiting review with the reviewer's or verifier's buttons and criteria
@@ -139,7 +141,11 @@ src/components/          Shared UI (Screen, OfflineBanner, ErrorScreen (the sign
                          segmented capsule (`stretch` fills the row), separate `pills`, or an
                          `underline` row with icons),
                          task-table.tsx (TaskTable), feature/web-feature.tsx (the computer's
-                         feature page), task/web-task.tsx (the task's side panel),
+                         feature page), task/ (the task's side panel: web-task.tsx; its cards,
+                         after the Task Management and GetDone pins: card-parts.tsx (TaskCard,
+                         CardHead, QuoteBox, ProofChip, CriteriaRows, CriteriaProgress,
+                         WideButton, NoteField…), task-notice.tsx, review-card.tsx,
+                         extension-card.tsx, history-card.tsx (the progress chart, comments)),
                          logs/ (the computer's Logs page and a person's logs: web-logs.tsx,
                          web-person-logs.tsx, log-parts.tsx), my-tasks/ (the computer's My
                          Tasks, after the Filko, VOXIE and calendar.me pins: web-my-tasks.tsx,
@@ -654,7 +660,9 @@ UX, security) and write the findings up before moving on.
     (their asks after the mockup). The Board lists, waiting page included (`729f702`): from the
     Board's own Learnify pin (the user's choice, no new references). The Settings group
     (Settings, People, Team rules, Account; `6116f4a`): from the phone's own Clay Relight and
-    People designs (the user's choice).
+    People designs (the user's choice). The task panel's cards (notices, more time, the review,
+    the history) come from the user's Task Management and GetDone pins, on
+    `cadence-phase-7-taskcardsscreen`.
   - _Password reset:_ an **admin-issued one-time reset code**: an admin taps Reset password on
     a person's People card and gets a code to hand over, like invite codes. No email (Resend
     stays postponed).

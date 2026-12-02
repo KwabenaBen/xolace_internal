@@ -187,7 +187,7 @@ function PhoneTask({ taskId }: { taskId: Id<"tasks"> }): JSX.Element {
             s={s}
             tone="late"
             title="Counts as late"
-            body="An extension was asked for close to its deadline, or wasn't a scope change. It stays on the record."
+            body="Its deadline was pushed back close to when it was due, or not for a scope change. It stays on the record."
           />
         ) : null}
         {isLive && extensions !== undefined && pending !== undefined ? (

@@ -539,15 +539,46 @@ feature). Then, in the Board's style:
 - what you can do: the owner's next review step (**Ask for a peer review** or **Submit for
   verification**), **Post an update** and **Ask for more time**, the admin's **Edit task** (or
   **Review & approve** and **Decline** for a proposal, with the reason asked for in place);
-- the same notes as on the phone (waiting for review, declined, counts as late), a request for
-  more time waiting for a decision, and the review card (peer review, verification with its
-  criteria to tick, changes asked for, code approved, verified), each with its buttons (**Esc**
-  doesn't close the panel while you're typing a reason or a comment);
+- **notices**, after the GetDone pin's column headers: a coloured bar with an icon, its label and
+  a white chip, then what it means underneath: **Proposal declined** (red, with the reason),
+  **Waiting for your review** / **Waiting for an admin** (lavender, a proposal), **Counts as
+  late** (yellow, "On the record");
+- **a request for more time**, as GetDone's form card with a yellow edge: "Yours to decide" (or
+  "More time asked for"), then a row each for the new deadline (the old one struck through, and
+  "+8 days"), why (the type as pills, the chosen one yellow), who asked, their reason, and what
+  approving would do (a red dot when it counts as late, another note when it moves the feature
+  too). The decider gets **Decline** and **Approve**, each opening a note (a reason is needed to
+  decline) with **Not now**; whoever asked gets **Withdraw the request**;
+- **the review card**, after the Task Management pin's "Main Task" card: an icon tile, the title
+  ("Yours to verify", "Waiting on Abena"…), who asked and when, and a stage chip (sky Peer review,
+  lavender Verification); their note on an edge, and their link as an attachment (the site in
+  bold; it lifts on hover and opens in a new tab). A verifier ticks the acceptance criteria right
+  on the card: numbered rows in the sticker colours, each with a ring that fills green (and a
+  green edge) once ticked, and a bar under them that fills lavender to violet ("Criteria ticked
+  1/2"). Then who's on it (the verifier or peer reviewer, and the owner) and GetDone's full-width
+  buttons: **Ask for changes** and **Verify** (only once every criterion is ticked; it asks once
+  more, with an optional note), or, for the peer reviewer, a comment box with **Send back** (it
+  needs the comment) and **Approve the code**. **Ask for changes** opens the reason with **Not
+  now** and an orange **Send back for changes**. Everyone else sees whom it's waiting for; the
+  owner gets **Take it back** (it asks first). With nothing waiting, the card shows the last
+  outcome: **Changes asked for** (orange, "Back with you", the reason, the criteria met so far),
+  **Code approved** (green; the owner's **Submit for verification** sits on this card instead of
+  up top), or **Verified** (green, "Done", the verifier's and owner's notes, "Proof accepted", every
+  criterion ticked). **Esc** doesn't close the panel while you're typing a reason or a comment;
 - a card in the feature's colour with how far along it is (the bar fills in), when it's due (red
   when late; "moved from" when its deadline moved), the feature's deadline, or when it was
   verified;
 - the people on it (the owner and peer reviewer open their work on the feature), what it's about,
-  the acceptance criteria, and the updates and comments.
+  and the acceptance criteria as the same numbered rows (ticked once verified);
+- **History**, after the Task Management pin's "Plan" list: counts (comments, proof links,
+  changes), "Progress, update by update" as a bar per update (pastel, growing up in turn, the last
+  eight), a comment box with **Post**, then everything that happened, newest first: who, what,
+  when on the right and a colour on the right edge by kind, with a comment as a bubble, a note on
+  an edge (orange for a warning, green for good news) and a proof link as an attachment. Eight
+  show, then **Show older**.
+
+Expanded, the notices and cards sit atop the reading column, beside the time card and people;
+expanding or shrinking keeps what you've ticked or typed.
 
 A link to a task (or a refresh on one) opens the panel over the Board.
 

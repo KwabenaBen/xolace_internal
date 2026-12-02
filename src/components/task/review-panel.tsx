@@ -1,28 +1,28 @@
-import { useMutation } from "convex/react";
-import { useState, type JSX, type ReactNode } from "react";
-import { Linking, Pressable, Text, TextInput, View } from "react-native";
+import type { JSX, ReactNode } from "react";
+import { Pressable, Text, TextInput, View } from "react-native";
 
-import { api } from "@convex/_generated/api";
 import { REVIEW_LIMITS } from "@convex/lib/constants";
 import { longDay, shortDay } from "@convex/lib/dates";
-import { isOwnerWorking } from "@convex/lib/validators";
 import type { TaskView } from "@convex/lib/views";
 
 import { PillButton, PillRow } from "@/components/ui/pill-button";
 import { Sym, symbols } from "@/components/ui/sym";
 import { colors, fonts, usePageColors } from "@/components/ui/theme";
-import { useToast } from "@/components/ui/toast";
-import { getErrorMessage } from "@/lib/errors";
-import { useAnnounce } from "@/lib/use-announce";
 import { useSignedInUser } from "@/lib/use-current-user";
 
+import {
+  missedCriteria,
+  openProof,
+  proofParts,
+  reviewOutcome,
+  useReviewDecision,
+  type Review,
+} from "./use-review-decision";
 import type { TaskReviews } from "./use-task-state";
-import { waitingToVerify } from "./verifiers";
-
-type Review = TaskReviews["history"][number];
 
 /**
- * A task's review, as a sticker card on its page (phone and website): the request waiting for a
+ * A task's review, as a sticker card on the phone's task page (the website's task panel has its
+ * own card, web/task/review-card.tsx; both run on use-review-decision.ts): the request waiting for a
  * decision (sky for a peer review, lavender for verification) with what was said and the proof
  * link, and the decision right there for whoever makes it (the peer reviewer: approve or send back
  * with comments; a verifier: tick each acceptance criterion, then verify or ask for changes). The
@@ -47,7 +47,6 @@ export function ReviewPanel({
   // Next steps are said to the owner ("submit it") or about them ("Kofi submits it"); anything
   // that stops the owner's button (blocked, no verifier) is the note in its place instead.
   const isOwner = task.ownerId === user._id;
-  const ownerName = task.owner?.name.split(" ")[0] ?? "The owner";
   const pending = reviews.pending;
   if (pending !== null) {
     return (
@@ -61,43 +60,24 @@ export function ReviewPanel({
       />
     );
   }
-  const last = reviews.history.find((row) => row.decision !== undefined);
-  if (last === undefined) return null;
-  if (task.status === "verified") {
-    return last.stage === "verification" && last.decision === "approved" ? (
-      <VerifiedCard s={s} review={last} now={now} />
-    ) : null;
+  const outcome = reviewOutcome(task, reviews, isOwner);
+  if (outcome === null) return null;
+  if (outcome.kind === "verified") return <VerifiedCard s={s} review={outcome.review} now={now} />;
+  if (outcome.kind === "changes") {
+    return <ChangesCard s={s} task={task} review={outcome.review} now={now} next={outcome.next} />;
   }
-  if (last.decision === "changes_requested" && isOwnerWorking(task.status)) {
-    const next = reviews.needsPeerReview
-      ? "it goes through peer review again"
-      : isOwner
-        ? "fix it, then submit it again"
-        : `${ownerName} fixes it, then submits it again`;
-    return <ChangesCard s={s} task={task} review={last} now={now} next={next} />;
-  }
-  if (
-    task.kind === "code" &&
-    !reviews.needsPeerReview &&
-    last.stage === "peer_review" &&
-    last.decision === "approved"
-  ) {
-    return (
-      <Card s={s} fill={colors.sky}>
-        <Eyebrow text="CODE APPROVED" />
-        <Text style={inkLine}>
-          {last.reviewer?.name ?? "The peer reviewer"} approved the code
-          {last.decidedAt !== undefined ? ` on ${shortDay(last.decidedAt, now)}` : ""}.{" "}
-          {isOwner
-            ? "Next: submit it for verification."
-            : `Next: ${ownerName} submits it for verification.`}
-        </Text>
-        {last.reason ? <Quote text={last.reason} /> : null}
-        {last.proofUrl !== undefined ? <ProofLink url={last.proofUrl} /> : null}
-      </Card>
-    );
-  }
-  return null;
+  const last = outcome.review;
+  return (
+    <Card s={s} fill={colors.sky}>
+      <Eyebrow text="CODE APPROVED" />
+      <Text style={inkLine}>
+        {last.reviewer?.name ?? "The peer reviewer"} approved the code
+        {last.decidedAt !== undefined ? ` on ${shortDay(last.decidedAt, now)}` : ""}. {outcome.next}
+      </Text>
+      {last.reason ? <Quote text={last.reason} /> : null}
+      {last.proofUrl !== undefined ? <ProofLink url={last.proofUrl} /> : null}
+    </Card>
+  );
 }
 
 /** Once verified: who verified it and when, what the owner said, and the proof accepted. */
@@ -173,21 +153,13 @@ function Quote({ text }: { text: string }): JSX.Element {
  * (cleanProofUrl); anything else (a row edited by hand) isn't opened.
  */
 function ProofLink({ url }: { url: string }): JSX.Element {
-  const open = () => {
-    if (!/^https?:\/\//i.test(url)) return;
-    Linking.openURL(url).catch(() => undefined);
-  };
-  // The site in full and bold first, then the rest, so a long path can't push the real site out
-  // of sight (e.g. github.com.something-long.evil.example). Plain parsing: React Native's URL
-  // doesn't do hosts.
-  const parts = /^https?:\/\/([^/?#]+)(.*)$/i.exec(url);
-  const host = parts?.[1] ?? url;
-  const rest = parts === null || parts[2] === "/" ? "" : parts[2];
+  // The site in full and bold first, then the rest (proofParts).
+  const { host, rest } = proofParts(url);
   return (
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={`Open the link: ${url}`}
-      onPress={open}
+      onPress={() => openProof(url)}
       className="active:opacity-60"
       style={{
         flexDirection: "row",
@@ -230,12 +202,8 @@ function ChangesCard({
   /** What happens next, from the server's flags and said to (or about) the owner. */
   next: string;
 }): JSX.Element {
-  // The criteria as they were when ticked (the plan can change once it's sent back); older rows
-  // without them are read against today's, only while the count still matches.
-  const criteria =
-    review.criteria ??
-    (task.acceptanceCriteria.length === review.criteriaMet?.length ? task.acceptanceCriteria : []);
-  const missed = criteria.filter((_, i) => review.criteriaMet?.[i] === false);
+  // The criteria as they were when ticked (the plan can change once it's sent back).
+  const missed = missedCriteria(task, review);
   const who = review.reviewer?.name ?? "The reviewer";
   return (
     <Card s={s} fill={colors.yellow}>
@@ -280,93 +248,25 @@ function PendingCard({
   isOwner: boolean;
 }): JSX.Element {
   const c = usePageColors();
-  const decidePeerReview = useMutation(api.reviews.decidePeerReview);
-  const verify = useMutation(api.reviews.verify);
-  const withdraw = useMutation(api.reviews.withdraw);
-  const toast = useToast();
-  const [mode, setMode] = useState<"approve" | "changes" | null>(null);
-  // Taking it back asks first: the reviewer loses the request, and take-backs are limited.
-  const [confirmingTakeBack, setConfirmingTakeBack] = useState(false);
-  const [note, setNote] = useState("");
-  const [ticks, setTicks] = useState<boolean[]>(() => task.acceptanceCriteria.map(() => false));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  useAnnounce(error);
-
-  const peer = pending.stage === "peer_review";
-  const who = pending.submitter?.name.split(" ")[0] ?? "The owner";
-  const reviewerName = task.peerReviewer?.name;
-  const canDecide = peer ? reviews.canDecidePeerReview : reviews.canVerify;
-  const allTicked = ticks.every(Boolean);
-  // Nobody can decide a peer review whose reviewer has left; the owner's way out is Take it back.
-  const reviewerGone = peer && task.peerReviewer?.isActive === false;
-  const title = canDecide
-    ? peer
-      ? "Yours to review"
-      : "Yours to verify"
-    : peer
-      ? reviewerName !== undefined
-        ? `Waiting on ${reviewerName.split(" ")[0]}`
-        : "Waiting for its peer reviewer"
-      : "Waiting to be verified";
-  const gone = `${reviewerName ?? "The peer reviewer"} has been deactivated, so nobody can review it.`;
-  const waitingLine = reviewerGone
-    ? isOwner
-      ? `${gone} Take it back, then ask an admin to choose another peer reviewer.`
-      : reviews.canWithdraw
-        ? `${gone} Take it back, then choose another peer reviewer (Edit task).`
-        : `${gone} ${who} or an admin can take it back.`
-    : peer
-      ? `Waiting for ${reviewerName ?? "the peer reviewer"} to review the code.`
-      : waitingToVerify(reviews.verifier);
-
-  async function run(work: () => Promise<unknown>, done: string) {
-    setError(null);
-    setBusy(true);
-    try {
-      await work();
-      toast(done);
-      setMode(null);
-      setNote("");
-    } catch (e) {
-      setError(getErrorMessage(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function send(approve: boolean) {
-    if (!approve && note.trim() === "") {
-      setError(`Say what needs changing, so ${who} knows.`);
-      return;
-    }
-    if (peer) {
-      void run(
-        () =>
-          decidePeerReview({
-            taskId: task._id,
-            decision: approve ? "approved" : "changes_requested",
-            note,
-          }),
-        approve ? "Code approved" : "Sent back with comments"
-      );
-      return;
-    }
-    if (approve && !allTicked) {
-      setError("Tick every acceptance criterion to verify it, or ask for changes.");
-      return;
-    }
-    void run(
-      () =>
-        verify({
-          taskId: task._id,
-          decision: approve ? "approved" : "changes_requested",
-          criteriaMet: ticks,
-          note,
-        }),
-      approve ? "Task verified" : "Changes asked for"
-    );
-  }
+  const decision = useReviewDecision({ task, reviews, pending, isOwner });
+  const {
+    peer,
+    who,
+    reviewerName,
+    canDecide,
+    title,
+    waitingLine,
+    mode,
+    setMode,
+    confirmingTakeBack,
+    setConfirmingTakeBack,
+    note,
+    setNote,
+    ticks,
+    allTicked,
+    busy,
+    error,
+  } = decision;
 
   const errorLine =
     error !== null ? (
@@ -414,7 +314,7 @@ function PendingCard({
                 accessibilityState={{ checked: on }}
                 aria-checked={on}
                 accessibilityLabel={criterion}
-                onPress={() => setTicks((t) => t.map((v, j) => (j === i ? !v : v)))}
+                onPress={() => decision.toggleTick(i)}
                 className="active:opacity-70"
                 style={{ flexDirection: "row", alignItems: "flex-start", gap: 10 }}
               >
@@ -462,11 +362,7 @@ function PendingCard({
                     isDisabled={busy}
                     onPress={() => setConfirmingTakeBack(false)}
                   />
-                  <PillButton
-                    label="Take it back"
-                    isLoading={busy}
-                    onPress={() => void run(() => withdraw({ taskId: task._id }), "Taken back")}
-                  />
+                  <PillButton label="Take it back" isLoading={busy} onPress={decision.takeBack} />
                 </PillRow>
               </View>
             ) : (
@@ -537,11 +433,7 @@ function PendingCard({
               label="Cancel"
               variant="secondary"
               isDisabled={busy}
-              onPress={() => {
-                setMode(null);
-                setNote("");
-                setError(null);
-              }}
+              onPress={decision.cancel}
             />
             <PillButton
               label={
@@ -554,7 +446,7 @@ function PendingCard({
                     : "Ask for changes"
               }
               isLoading={busy}
-              onPress={() => send(mode === "approve")}
+              onPress={() => decision.send(mode === "approve")}
             />
           </PillRow>
         </View>

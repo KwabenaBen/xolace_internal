@@ -6,7 +6,9 @@ import { Pressable, Text } from "react-native";
 import { AuthFormScreen } from "@/components/auth/auth-form-screen";
 import { AuthTextField } from "@/components/auth/auth-text-field";
 import { PillButton } from "@/components/ui/pill-button";
+import { WebAuthScreen } from "@/components/web/auth/web-auth";
 import { getErrorMessage } from "@/lib/errors";
+import { useIsDesktop } from "@/lib/use-desktop";
 
 export default function SignInScreen(): JSX.Element {
   const { signIn } = useAuthActions();
@@ -15,6 +17,7 @@ export default function SignInScreen(): JSX.Element {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const desktop = useIsDesktop();
 
   async function handleSignIn() {
     if (email.trim().length === 0 || password.length === 0) {
@@ -36,6 +39,41 @@ export default function SignInScreen(): JSX.Element {
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  if (desktop) {
+    return (
+      <WebAuthScreen
+        title="Welcome back"
+        error={error}
+        busy={isSubmitting}
+        fields={[
+          {
+            label: "Email",
+            value: email,
+            onChangeText: setEmail,
+            placeholder: "you@company.com",
+            autoComplete: "email",
+            keyboardType: "email-address",
+            textContentType: "emailAddress",
+          },
+          {
+            label: "Password",
+            value: password,
+            onChangeText: setPassword,
+            placeholder: "Password",
+            secureTextEntry: true,
+            autoComplete: "current-password",
+            textContentType: "password",
+          },
+        ]}
+        primary={{ label: "Sign in", onPress: handleSignIn }}
+        links={[
+          { label: "Forgot password?", onPress: () => router.push("/reset-password") },
+          { label: "I have an invite", onPress: () => router.replace("/sign-up") },
+        ]}
+      />
+    );
   }
 
   return (

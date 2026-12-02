@@ -202,3 +202,38 @@ export function usePulse(ref: RefObject<unknown>): void {
     };
   }, [ref, reduceMotion]);
 }
+
+/**
+ * A short side-to-side shake each time `key` changes to something (a new error under a form).
+ * Reduce Motion: none.
+ */
+export function useShake(ref: RefObject<unknown>, key: string | null): void {
+  const reduceMotion = useWebReducedMotion();
+  useEffect(() => {
+    const el = ref.current as HTMLElement | null;
+    if (el === null || key === null || reduceMotion) return;
+    const shake = gsap
+      .timeline()
+      .to(el, { x: -6, duration: 0.07, ease: "power1.out" })
+      .to(el, { x: 6, duration: 0.08, ease: "power1.inOut" })
+      .to(el, { x: -5, duration: 0.08, ease: "power1.inOut" })
+      .to(el, { x: 4, duration: 0.08, ease: "power1.inOut" })
+      .to(el, { x: 0, duration: 0.1, ease: "power2.out" });
+    return () => {
+      shake.kill();
+      gsap.set(el, { x: 0 });
+    };
+  }, [ref, key, reduceMotion]);
+}
+
+/**
+ * Makes everything inside the element unreachable while `on` (no focus, no clicks, hidden from
+ * screen readers): the browser's `inert`, e.g. a form that has faded away while it sends.
+ */
+export function useInert(ref: RefObject<unknown>, on: boolean): void {
+  useEffect(() => {
+    const el = ref.current as HTMLElement | null;
+    if (el === null) return;
+    el.inert = on;
+  }, [ref, on]);
+}

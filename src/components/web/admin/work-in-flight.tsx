@@ -91,6 +91,7 @@ function Band({
       ref={pill}
       accessible={false}
       focusable={false}
+      tabIndex={-1}
       {...hover}
       style={{
         flexGrow: count,

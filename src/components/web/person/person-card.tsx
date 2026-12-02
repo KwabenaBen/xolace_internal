@@ -49,6 +49,7 @@ export function PersonCard({
       ref={card}
       accessible={false}
       focusable={false}
+      tabIndex={-1}
       {...hover}
       style={{
         width: 262,

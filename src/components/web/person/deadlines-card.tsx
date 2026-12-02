@@ -172,6 +172,7 @@ function TimelineRow({
         ref={bar}
         accessible={false}
         focusable={false}
+        tabIndex={-1}
         onHoverIn={() => onPick(task._id)}
         onHoverOut={() => onPick(null)}
         onPress={() => onOpen(task._id)}

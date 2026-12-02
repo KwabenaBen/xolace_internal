@@ -136,7 +136,7 @@ src/components/          Shared UI (Screen, OfflineBanner, ErrorScreen (the sign
                          stub), liquid-button.web.tsx
                          (the "liquid arrow" Open button: SVG goo filter + GSAP; .tsx = plain
                          fallback), motion.web.ts (useHoverLift, useTweenTo, useGrowIn,
-                         usePressScale, useEnterFrom, usePulse, playOut, useWebReducedMotion; motion.ts
+                         usePressScale, useEnterFrom, usePulse, useShake, useInert, playOut, useWebReducedMotion; motion.ts
                          = no-ops), page.tsx (WebPage, Breadcrumb, ActionButton, SlidingTabs: one
                          segmented capsule (`stretch` fills the row), separate `pills`, or an
                          `underline` row with icons),
@@ -182,7 +182,13 @@ src/components/          Shared UI (Screen, OfflineBanner, ErrorScreen (the sign
                          use-hover.ts, board/ (the computer's Board, after the
                          "Learnify" Pinterest dashboard: web-board.tsx, board-header.tsx (search),
                          feature-card.tsx, coming-up-table.tsx, next-up-card.tsx, glance-card.tsx,
-                         board-filter.ts (owner/status/search filters, in the browser))
+                         board-filter.ts (owner/status/search filters, in the browser)), auth/
+                         (the signed-out pages on a computer, after the "Stated" login clip:
+                         web-auth.tsx (WebAuthScreen: the mark, the form, the entrance order, the
+                         loader while signing in), auth-parts.tsx (AuthField, GreenButton,
+                         PlainButton, SmallLink, TypedTitle), auth-mark.web.tsx (the dot "c" on a
+                         canvas: flies in once per tab, spins as the loader; auth-mark.tsx = the
+                         app's empty stand-in), auth-mark-shape.ts)
 src/constants/           theme.ts (spacing/layout/type tokens), labels.ts (enum display labels)
 src/lib/                 Convex client, auth token storage, theme-preference (the Dark mode
                          switch's choice, remembered per device), error messages, hooks (useNow, useDeviceFlag for
@@ -462,7 +468,8 @@ Aliases: `@/…` → `src/…`, `@convex/…` → `convex/…` (e.g. `@convex/_g
   a `Sheet` becomes a centred dialog; the Board route renders `WebBoard`, the My Tasks route
   `WebMyTasks`, the Admin route `WebAdmin`, the Activity route `WebActivity`, the Board lists route (`board/[view]`) `WebBoardList`, the Settings tab `WebReminders` and
   its pages `WebPeople`, `WebTeamRules`, `WebAccount` (one frame, `WebSettingsFrame`), the feature route `WebFeature`, its person route (`features/[featureId]/people/[userId]`) `WebPerson`, and the task route (also a `transparentModal`
-  there) `WebTaskPanel`, a side panel over the page it was opened from. A list of many small
+  there) `WebTaskPanel`, a side panel over the page it was opened from. The signed-out routes
+  render `WebAuthScreen` (each keeps its own sign-in logic and passes its fields in). A list of many small
   pieces (a calendar's days, table rows) reads `usePageColors()` once and passes the colours down:
   the hook reads 16 CSS variables, which adds up across 40 cells. The sidebar keeps a 64 px strip in the layout and slides open
   **over** the page while hovered or focused (the user's choice, 14 Nov), so the page never
@@ -672,7 +679,10 @@ UX, security) and write the findings up before moving on.
     the history) come from the user's Task Management and GetDone pins, on
     `cadence-phase-7-taskcardsscreen` (`c6d9316`). A person's work on a feature comes from their
     Crextio, Polysure and AIZCRM pins, with what the mockup added (last active, the next-deadline
-    ring, the deadlines timeline, their week of logs), on `cadence-phase-7-personscreen`.
+    ring, the deadlines timeline, their week of logs), on `cadence-phase-7-personscreen`
+    (`fd1f648`). The signed-out pages come from their "Stated" login clip, as minimal as it is
+    (the user's call after a first mockup also built on their Smoove poster), on
+    `cadence-phase-7-authscreen`.
   - _Password reset:_ an **admin-issued one-time reset code**: an admin taps Reset password on
     a person's People card and gets a code to hand over, like invite codes. No email (Resend
     stays postponed).

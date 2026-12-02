@@ -187,6 +187,16 @@ Cadence is invite-only: only an email address the admin has invited can create a
   invite, a wrong or expired code, an email that already has an account) gets the same reply:
   "We couldn't create your account. Check your email and invite code, or ask an admin for a new
   code." That way nobody can find out who has been invited by trying addresses.
+- **On a computer** (from the team's "Stated" login clip) these four pages are as plain as can be:
+  the page with a faint light from above, Cadence's mark on the left (the "c" of the dot
+  wordmark, nine large dots, each with a soft trail) and a small form on the right. The first
+  time a signed-out page opens, the dots fly in and settle; then the title types itself out
+  ("Welcome to Cadence", "Welcome back", "Join Cadence", "Reset password"), a one-line hint fades
+  in, and the fields (their names inside them), the green button and the small links grow and
+  fade in one after another. Enter moves to the next field and sends from the last. While it signs
+  you in, the form fades away and the "c" slides to the middle and spins until the app
+  appears. An error is one red line over the button, and the form gives a little shake. A quiet
+  arrow in the corner goes back.
 - **Passwords.** There is no default password. Everyone picks their own, and it is stored
   scrambled, so nobody, admins and developers included, can read it. Forgot it? An admin gives
   you a reset code (People, your card, **Reset password**); there's no email.

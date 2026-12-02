@@ -7,7 +7,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { DotField } from "@/components/auth/dot-field";
 import { PillButton } from "@/components/ui/pill-button";
+import { WebAuthScreen } from "@/components/web/auth/web-auth";
 import { spacing } from "@/constants/theme";
+import { useIsDesktop } from "@/lib/use-desktop";
 
 /** Largest the dot field gets, so it doesn't sprawl on desktop web. */
 const MAX_FIELD_WIDTH = 420;
@@ -18,6 +20,22 @@ export default function WelcomeScreen(): JSX.Element {
   const { width: windowWidth } = useWindowDimensions();
   const fieldWidth = Math.min(windowWidth - spacing.xl * 2, MAX_FIELD_WIDTH);
   const foreground = useThemeColor("foreground");
+  const desktop = useIsDesktop();
+
+  // On a computer: the minimal page (src/components/web/auth/), the dots as one large "c".
+  if (desktop) {
+    return (
+      <WebAuthScreen
+        back={false}
+        title="Welcome to Cadence"
+        hint="Every task, one owner, one deadline."
+        error={null}
+        primary={{ label: "Sign in", onPress: () => router.push("/sign-in") }}
+        secondary={{ label: "I have an invite", onPress: () => router.push("/sign-up") }}
+        note="Invite-only"
+      />
+    );
+  }
 
   return (
     <View

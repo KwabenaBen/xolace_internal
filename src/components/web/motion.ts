@@ -74,3 +74,9 @@ export function playOut(
 
 /** A ring that keeps growing out from behind a dot and fading (a "Live" dot). Website only. */
 export function usePulse(_ref: RefObject<unknown>): void {}
+
+/** A short shake when `key` changes (a new error under a form). Website only. */
+export function useShake(_ref: RefObject<unknown>, _key: string | null): void {}
+
+/** Makes everything inside the element unreachable while `on` (the browser's inert). Website only. */
+export function useInert(_ref: RefObject<unknown>, _on: boolean): void {}

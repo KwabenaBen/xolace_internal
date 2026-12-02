@@ -10,7 +10,9 @@ import { MIN_PASSWORD_LENGTH, RESET_CODE } from "@convex/lib/constants";
 import { AuthFormScreen } from "@/components/auth/auth-form-screen";
 import { AuthTextField } from "@/components/auth/auth-text-field";
 import { PillButton } from "@/components/ui/pill-button";
+import { WebAuthScreen } from "@/components/web/auth/web-auth";
 import { getErrorMessage } from "@/lib/errors";
+import { useIsDesktop } from "@/lib/use-desktop";
 
 /**
  * Forgot password? (from Sign in): the email, the one-time reset code an admin gave you (People →
@@ -28,6 +30,7 @@ export default function ResetPasswordScreen(): JSX.Element {
   const [isSubmitting, setIsSubmitting] = useState(false);
   // The reset worked but signing straight in didn't: the code is used up, so send them to Sign in.
   const [changed, setChanged] = useState(false);
+  const desktop = useIsDesktop();
 
   async function handleReset() {
     if (changed) {
@@ -63,6 +66,50 @@ export default function ResetPasswordScreen(): JSX.Element {
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  if (desktop) {
+    return (
+      <WebAuthScreen
+        title="Reset password"
+        hint={`Ask an admin for a one-time reset code. It works once, within ${RESET_CODE.hours} hours, and signs you out everywhere else.`}
+        // Once the password is changed, its message is good news, not an error.
+        error={changed ? null : error}
+        notice={changed ? error : null}
+        busy={isSubmitting}
+        fields={[
+          {
+            label: "Email",
+            value: email,
+            onChangeText: setEmail,
+            placeholder: "you@company.com",
+            autoComplete: "email",
+            keyboardType: "email-address",
+            textContentType: "emailAddress",
+          },
+          {
+            label: "Reset code",
+            value: code,
+            onChangeText: setCode,
+            placeholder: "Reset code",
+            autoCapitalize: "characters",
+            autoComplete: "one-time-code",
+            textContentType: "oneTimeCode",
+          },
+          {
+            label: "New password",
+            value: password,
+            onChangeText: setPassword,
+            placeholder: `New password, at least ${MIN_PASSWORD_LENGTH} characters`,
+            secureTextEntry: true,
+            autoComplete: "new-password",
+            textContentType: "newPassword",
+          },
+        ]}
+        primary={{ label: changed ? "Go to sign in" : "Set new password", onPress: handleReset }}
+        links={[{ label: "Back to sign in", onPress: () => router.replace("/sign-in") }]}
+      />
+    );
   }
 
   return (

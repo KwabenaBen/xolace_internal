@@ -8,7 +8,9 @@ import { INVITE_DAYS, INVITE_REJECTED_MESSAGE, MIN_PASSWORD_LENGTH } from "@conv
 import { AuthFormScreen } from "@/components/auth/auth-form-screen";
 import { AuthTextField } from "@/components/auth/auth-text-field";
 import { PillButton } from "@/components/ui/pill-button";
+import { WebAuthScreen } from "@/components/web/auth/web-auth";
 import { getErrorMessage } from "@/lib/errors";
+import { useIsDesktop } from "@/lib/use-desktop";
 
 export default function SignUpScreen(): JSX.Element {
   const { signIn } = useAuthActions();
@@ -19,6 +21,7 @@ export default function SignUpScreen(): JSX.Element {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const desktop = useIsDesktop();
 
   async function handleSignUp() {
     if (name.trim().length === 0 || email.trim().length === 0) {
@@ -45,6 +48,57 @@ export default function SignUpScreen(): JSX.Element {
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  if (desktop) {
+    return (
+      <WebAuthScreen
+        title="Join Cadence"
+        hint={`Use the email your invite was sent to, and its code. Codes expire after ${INVITE_DAYS} days.`}
+        error={error}
+        busy={isSubmitting}
+        fields={[
+          {
+            label: "Name",
+            value: name,
+            onChangeText: setName,
+            placeholder: "Your full name",
+            autoComplete: "name",
+            autoCapitalize: "words",
+            textContentType: "name",
+          },
+          {
+            label: "Email",
+            value: email,
+            onChangeText: setEmail,
+            placeholder: "you@company.com",
+            autoComplete: "email",
+            keyboardType: "email-address",
+            textContentType: "emailAddress",
+          },
+          {
+            label: "Invite code",
+            value: inviteCode,
+            onChangeText: setInviteCode,
+            placeholder: "Invite code",
+            autoCapitalize: "characters",
+            autoComplete: "one-time-code",
+            textContentType: "oneTimeCode",
+          },
+          {
+            label: "Password",
+            value: password,
+            onChangeText: setPassword,
+            placeholder: `Password, at least ${MIN_PASSWORD_LENGTH} characters`,
+            secureTextEntry: true,
+            autoComplete: "new-password",
+            textContentType: "newPassword",
+          },
+        ]}
+        primary={{ label: "Create account", onPress: handleSignUp }}
+        links={[{ label: "I already have an account", onPress: () => router.replace("/sign-in") }]}
+      />
+    );
   }
 
   return (

@@ -188,7 +188,12 @@ src/components/          Shared UI (Screen, OfflineBanner, ErrorScreen (the sign
                          loader while signing in), auth-parts.tsx (AuthField, GreenButton,
                          PlainButton, SmallLink, TypedTitle), auth-mark.web.tsx (the dot "c" on a
                          canvas: flies in once per tab, spins as the loader; auth-mark.tsx = the
-                         app's empty stand-in), auth-mark-shape.ts)
+                         app's empty stand-in), auth-mark-shape.ts), not-found/ (any
+                         address that doesn't exist, after the "404 in space" picture:
+                         web-not-found.tsx (the words, the countdown back, Stay here),
+                         space.web.tsx (the sky: stars, the dotted planet, the lost dot) and
+                         dots-404.web.tsx (the dotted 404), each with an empty .tsx twin for the
+                         app, not-found-shape.ts)
 src/constants/           theme.ts (spacing/layout/type tokens), labels.ts (enum display labels)
 src/lib/                 Convex client, auth token storage, theme-preference (the Dark mode
                          switch's choice, remembered per device), error messages, hooks (useNow, useDeviceFlag for
@@ -469,7 +474,8 @@ Aliases: `@/…` → `src/…`, `@convex/…` → `convex/…` (e.g. `@convex/_g
   `WebMyTasks`, the Admin route `WebAdmin`, the Activity route `WebActivity`, the Board lists route (`board/[view]`) `WebBoardList`, the Settings tab `WebReminders` and
   its pages `WebPeople`, `WebTeamRules`, `WebAccount` (one frame, `WebSettingsFrame`), the feature route `WebFeature`, its person route (`features/[featureId]/people/[userId]`) `WebPerson`, and the task route (also a `transparentModal`
   there) `WebTaskPanel`, a side panel over the page it was opened from. The signed-out routes
-  render `WebAuthScreen` (each keeps its own sign-in logic and passes its fields in). A list of many small
+  render `WebAuthScreen` (each keeps its own sign-in logic and passes its fields in), and
+  `+not-found` renders `WebNotFound`. A list of many small
   pieces (a calendar's days, table rows) reads `usePageColors()` once and passes the colours down:
   the hook reads 16 CSS variables, which adds up across 40 cells. The sidebar keeps a 64 px strip in the layout and slides open
   **over** the page while hovered or focused (the user's choice, 14 Nov), so the page never
@@ -682,7 +688,8 @@ UX, security) and write the findings up before moving on.
     ring, the deadlines timeline, their week of logs), on `cadence-phase-7-personscreen`
     (`fd1f648`). The signed-out pages come from their "Stated" login clip, as minimal as it is
     (the user's call after a first mockup also built on their Smoove poster), on
-    `cadence-phase-7-authscreen`.
+    `cadence-phase-7-authscreen` (`0d6959e`). Not found comes from their "404 in space" picture
+    (the 404 in the wordmark's dots, the user's pick), on `cadence-phase-7-notfoundscreen`.
   - _Password reset:_ an **admin-issued one-time reset code**: an admin taps Reset password on
     a person's People card and gets a code to hand over, like invite codes. No email (Resend
     stays postponed).

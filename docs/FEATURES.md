@@ -985,6 +985,13 @@ A few things work without a screen of their own.
   permission that changed), a screen explains what happened, with **Try again** and **Back
   to the Board**, instead of a blank page. A link to a task or feature that doesn't exist shows
   "doesn't exist" with a back button.
+- **An address that doesn't exist.** On a computer (from the team's "404 in space" picture) the
+  page is a night sky: tiny stars twinkle, the dotted edge of a planet glows along the bottom,
+  and one lost dot drifts on the left. On the right, "Oops!", a big 404 drawn in the wordmark's
+  dots with that one dot missing, and "This page doesn't exist, or it has moved. Taking you back
+  to the Board in 10 seconds" (to sign in, if you're signed out), counting down. **Back to the
+  Board** goes now; **Stay here** stops the countdown. On a phone it's a short "Page not found"
+  with a button.
 - **Demo data (development only).** The development copy can be filled with sample features and
   tasks (titles start with "Demo:", sample people are marked "(demo)"), with the reviews behind
   the tasks in review (so there's something to verify), and a week of the sample people's daily

@@ -9,7 +9,7 @@ import { colors, fonts } from "@/components/ui/theme";
 
 import { useTweenTo } from "../motion";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 import type { GoingLive } from "./admin-data";
 
@@ -128,6 +128,7 @@ function GoingLiveRow({
       accessibilityRole="link"
       accessibilityLabel={`${feature.title}: ${ready ? `ready to go live, every task verified. Opens it, where you can mark it as live` : `${progress.verified} of ${plural(progress.total, "task")} verified, due ${formatDeadline(feature.deadline, now)}`}`}
       onPress={onOpen}
+      {...pressOnEnter(onOpen)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}
@@ -210,6 +211,7 @@ function MoreLink({ label, onPress }: { label: string; onPress: () => void }): J
     <Pressable
       accessibilityRole="link"
       onPress={onPress}
+      {...pressOnEnter(onPress)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

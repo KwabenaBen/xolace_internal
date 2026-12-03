@@ -14,7 +14,7 @@ import { AvatarStack } from "../board/avatar-stack";
 import { ownersOf } from "../board/board-filter";
 import { useEnterFrom, useTweenTo } from "../motion";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 import { STAGE_ORDER, type StageFeature } from "./admin-data";
 
@@ -233,6 +233,7 @@ function FeatureRow({
       accessibilityRole="link"
       accessibilityLabel={`${feature.title}. ${shipped ? "Shipped" : `Due ${formatDeadline(feature.deadline, now)} (${due})`}${progress !== undefined ? `, ${progress.verified} of ${plural(progress.total, "task")} verified` : ""}`}
       onPress={onOpen}
+      {...pressOnEnter(onOpen)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

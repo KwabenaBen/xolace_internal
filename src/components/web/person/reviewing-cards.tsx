@@ -10,7 +10,7 @@ import { TASK_STATUS_LABELS } from "@/constants/labels";
 
 import { useHoverLift, useTweenTo } from "../motion";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 import { reviewStand } from "./person-data";
 import { CardTitle } from "./person-parts";
@@ -111,6 +111,7 @@ function ReviewCard({
         button.label === "Open" ? "Opens the task" : `${button.label}: opens the task`
       }`}
       onPress={() => onOpen(task._id)}
+      {...pressOnEnter(() => onOpen(task._id))}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

@@ -18,7 +18,7 @@ import {
 
 import { useEnterFrom, useHoverLift, useTweenTo } from "../motion";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 /** Column widths: the task takes what's left. */
 const COLUMNS = { owner: 165, status: 160, aside: 140 } as const;
@@ -216,6 +216,7 @@ function TaskLine({
       accessibilityRole="link"
       accessibilityLabel={`${task.title}. ${kind}. ${owner}, ${TASK_STATUS_LABELS[task.status]}. ${aside.main}${aside.sub !== undefined && aside.sub !== "" ? `, ${aside.sub}` : ""}.`}
       onPress={onOpen}
+      {...pressOnEnter(onOpen)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}
@@ -284,6 +285,7 @@ function OpenFeature({ title, onPress }: { title: string; onPress: () => void })
       accessibilityRole="link"
       accessibilityLabel={`Open ${title}`}
       onPress={onPress}
+      {...pressOnEnter(onPress)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

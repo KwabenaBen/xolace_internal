@@ -9,7 +9,7 @@ import { colors, fonts, type PageColors } from "@/components/ui/theme";
 
 import { useEnterFrom, usePressScale, useTweenTo } from "../motion";
 import { useHover } from "../use-hover";
-import { pressOnSpace, webType } from "../web-theme";
+import { pressOnEnter, pressOnSpace, webType } from "../web-theme";
 
 /**
  * The parts the task panel's cards are made of (the review, more time, the history), after the
@@ -195,6 +195,7 @@ export function ProofChip({
       accessibilityRole="link"
       accessibilityLabel={`${label}: ${url}. Opens in a new tab`}
       onPress={() => openProof(url)}
+      {...pressOnEnter(() => openProof(url))}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

@@ -10,7 +10,7 @@ import { colors, fonts, usePageColors } from "@/components/ui/theme";
 import { LiquidButton } from "../liquid-button";
 import { useHoverLift, useTweenTo } from "../motion";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 /**
  * "My proposals" on the website's My Tasks, after the Filko reference's Scheduled column: the
@@ -104,6 +104,7 @@ function ProposalCard({
       accessibilityRole="link"
       accessibilityLabel={`${task.title}${featureTitle !== undefined ? `, ${featureTitle}` : ""}. ${declined ? `Declined. ${foot}` : `Waiting for an admin. ${foot}`}`}
       onPress={onOpen}
+      {...pressOnEnter(onOpen)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

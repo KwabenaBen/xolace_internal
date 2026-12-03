@@ -13,7 +13,7 @@ import { FEATURE_STATUS_LABELS } from "@/constants/labels";
 import { LiquidButton } from "../liquid-button";
 import { useHoverLift } from "../motion";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 import { AvatarStack } from "./avatar-stack";
 import { ownersOf } from "./board-filter";
@@ -57,6 +57,7 @@ export function FeatureCard({
       accessibilityLabel={`${feature.title}: ${FEATURE_STATUS_LABELS[feature.status]}, due ${formatDeadline(feature.deadline, now)} (${due}), ${progress.verified} of ${plural(progress.total, "task")} verified`}
       ref={card}
       onPress={onOpen}
+      {...pressOnEnter(onOpen)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

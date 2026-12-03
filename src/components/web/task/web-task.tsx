@@ -47,7 +47,7 @@ import { useNow } from "@/lib/use-now";
 import { playOut, useEnterFrom, useGrowIn, useTweenTo } from "../motion";
 import { ActionButton } from "../page";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 import { CriteriaRows } from "./card-parts";
 import { WebExtensionCard } from "./extension-card";
@@ -342,6 +342,7 @@ function FeatureLink({
       accessibilityRole="link"
       accessibilityLabel={`Part of ${title}. Opens the feature`}
       onPress={onPress}
+      {...pressOnEnter(onPress)}
       {...hover}
       style={{
         flexDirection: "row",
@@ -871,6 +872,7 @@ function PersonRow({
       accessibilityLabel={`${role}: ${name}${onOpen !== undefined ? ". Shows their work on this feature" : ""}`}
       disabled={onOpen === undefined}
       onPress={onOpen}
+      {...(onOpen !== undefined ? pressOnEnter(onOpen) : {})}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

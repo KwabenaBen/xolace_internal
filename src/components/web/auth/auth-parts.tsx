@@ -12,7 +12,7 @@ import {
   useWebReducedMotion,
 } from "../motion";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 /**
  * The signed-out pages' pieces on a computer, after the user's "Stated" login clip: plain
@@ -268,6 +268,7 @@ export function SmallLink({ label, onPress }: { label: string; onPress: () => vo
     <Pressable
       accessibilityRole="link"
       onPress={onPress}
+      {...pressOnEnter(onPress)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

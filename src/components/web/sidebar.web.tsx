@@ -26,7 +26,7 @@ import { ROLE_LABELS } from "@/constants/labels";
 import { useSignedInUser, type CurrentUser } from "@/lib/use-current-user";
 
 import { useEnterFrom, useWebReducedMotion } from "./motion";
-import { SIDEBAR_COLLAPSED_WIDTH, SIDEBAR_WIDTH, webType } from "./web-theme";
+import { pressOnEnter, SIDEBAR_COLLAPSED_WIDTH, SIDEBAR_WIDTH, webType } from "./web-theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -131,6 +131,7 @@ function Row({
       accessibilityState={{ selected: active }}
       aria-current={active ? "page" : undefined}
       onPress={onPress}
+      {...pressOnEnter(onPress)}
       // React Native Web's Pressable sets its own tabIndex (ignoring `focusable`), so pass it.
       tabIndex={focusable ? 0 : -1}
       onHoverIn={() => wash(true)}

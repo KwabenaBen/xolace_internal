@@ -13,7 +13,7 @@ import { usePageColors } from "@/components/ui/theme";
 
 import { usePressScale, useTweenTo } from "../motion";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 /** The parts the person page's cards share: the card, its title row, a round icon button. */
 
@@ -132,6 +132,7 @@ export function RoundButton({
       accessibilityLabel={label}
       disabled={disabled}
       onPress={onPress}
+      {...(link && !disabled ? pressOnEnter(onPress) : {})}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...press}

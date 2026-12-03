@@ -18,7 +18,7 @@ import type { CurrentUser } from "@/lib/use-current-user";
 
 import { useHoverLift, usePressScale, useTweenTo } from "../motion";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -252,6 +252,7 @@ function RoundButton({
       accessibilityRole="link"
       accessibilityLabel={label}
       onPress={onPress}
+      {...pressOnEnter(onPress)}
       onFocus={() => {
         setFocused(true);
         onLit?.(true);

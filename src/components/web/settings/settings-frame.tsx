@@ -23,7 +23,7 @@ import { useSignedInUser } from "@/lib/use-current-user";
 import { useEnterFrom, useTweenTo } from "../motion";
 import { WEB_PAGE_MAX_WIDTH } from "../page";
 import { useHover } from "../use-hover";
-import { pressOnSpace, SIDEBAR_COLLAPSED_WIDTH, sticky, webType } from "../web-theme";
+import { pressOnEnter, pressOnSpace, SIDEBAR_COLLAPSED_WIDTH, sticky, webType } from "../web-theme";
 
 import { RelightCard } from "./relight-card";
 
@@ -312,6 +312,7 @@ function SectionRow({
       aria-current={chosen ? "page" : undefined}
       accessibilityLabel={`${label}, ${value}`}
       onPress={onPress}
+      {...pressOnEnter(onPress)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}
@@ -377,6 +378,7 @@ function SectionPill({
       aria-current={chosen ? "page" : undefined}
       accessibilityLabel={label}
       onPress={onPress}
+      {...pressOnEnter(onPress)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

@@ -8,7 +8,7 @@ import { colors, fonts, usePageColors, type PageColors } from "@/components/ui/t
 
 import { useHoverLift } from "../motion";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 import type { WorkGroup } from "./person-data";
 import type { IconName } from "./person-parts";
@@ -138,6 +138,7 @@ function FeatureLink({
       accessibilityRole="link"
       accessibilityHint="Opens the feature"
       onPress={onPress}
+      {...pressOnEnter(onPress)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

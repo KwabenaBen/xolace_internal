@@ -11,7 +11,7 @@ import { colors, fonts, type PageColors } from "@/components/ui/theme";
 import { LiquidButton } from "../liquid-button";
 import { useEnterFrom, useHoverLift, useTweenTo } from "../motion";
 import { useHover } from "../use-hover";
-import { sticky, webType } from "../web-theme";
+import { pressOnEnter, sticky, webType } from "../web-theme";
 
 import {
   clockTime,
@@ -272,6 +272,7 @@ export function TimelineEntry(props: EntryProps): JSX.Element {
           }
           disabled={target === null}
           onPress={open}
+          {...(target !== null ? pressOnEnter(open) : {})}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           {...hover}
@@ -520,6 +521,7 @@ function ProofCard({
       accessibilityRole="link"
       accessibilityLabel={`Open the link: ${url}`}
       onPress={openLink}
+      {...pressOnEnter(openLink)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

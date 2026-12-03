@@ -10,7 +10,7 @@ import { fonts, usePageColors } from "@/components/ui/theme";
 import { TASK_STATUS_LABELS } from "@/constants/labels";
 
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 import type { TaskWithFeature } from "./board-filter";
 
@@ -41,6 +41,7 @@ function Row({
       accessibilityRole="link"
       accessibilityLabel={`${task.title}, ${feature.title}. ${task.owner?.name ?? "No owner"}, ${TASK_STATUS_LABELS[task.status]}, ${task.deadline === undefined ? due : `due ${formatDeadline(task.deadline, now)} (${due})`}`}
       onPress={onOpen}
+      {...pressOnEnter(onOpen)}
       {...hover}
       style={{
         flexDirection: "row",

@@ -13,7 +13,7 @@ import { TASK_KIND_LABELS, TASK_PRIORITY_LABELS, TASK_STATUS_LABELS } from "@/co
 
 import { useTweenTo } from "./motion";
 import { useHover } from "./use-hover";
-import { webType } from "./web-theme";
+import { pressOnEnter, webType } from "./web-theme";
 
 /** Column widths: the task takes what's left. */
 const COLUMNS = { owner: 170, status: 140, progress: 120, due: 100 } as const;
@@ -51,6 +51,7 @@ function Row({
       accessibilityRole="link"
       accessibilityLabel={`${task.title}. ${TASK_KIND_LABELS[task.kind]}, ${TASK_PRIORITY_LABELS[task.priority]} priority. ${task.owner?.name ?? "No owner"}, ${TASK_STATUS_LABELS[task.status]}, ${percent}% done, ${task.deadline === undefined ? due : `due ${formatDeadline(task.deadline, now)} (${due})`}`}
       onPress={onOpen}
+      {...pressOnEnter(onOpen)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

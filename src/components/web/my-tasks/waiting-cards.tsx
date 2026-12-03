@@ -8,7 +8,7 @@ import { colors, fonts, usePageColors } from "@/components/ui/theme";
 import { LiquidButton } from "../liquid-button";
 import { useEnterFrom, useHoverLift } from "../motion";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 import { firstName, WAITING_WORDS, type WaitingItem } from "./my-tasks-data";
 
@@ -136,6 +136,7 @@ function BigCard({
       accessibilityRole="link"
       accessibilityLabel={spoken(item)}
       onPress={onOpen}
+      {...pressOnEnter(onOpen)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}
@@ -211,6 +212,7 @@ function SmallCard({
       accessibilityRole="link"
       accessibilityLabel={spoken(item)}
       onPress={onOpen}
+      {...pressOnEnter(onOpen)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

@@ -29,7 +29,7 @@ import { useGrowIn, useTweenTo } from "../motion";
 import { ActionButton, Breadcrumb, SlidingTabs, WebPage } from "../page";
 import { TaskTable } from "../task-table";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 /** From this window width the side column sits beside the tasks (as on the Board). */
 const SIDE_BY_SIDE = 1400;
@@ -567,6 +567,7 @@ function HoverRow({
       accessibilityRole="link"
       accessibilityLabel={label}
       onPress={onPress}
+      {...pressOnEnter(onPress)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

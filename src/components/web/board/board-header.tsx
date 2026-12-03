@@ -8,7 +8,7 @@ import { colors, fonts, usePageColors } from "@/components/ui/theme";
 import type { CurrentUser } from "@/lib/use-current-user";
 
 import { useHover } from "../use-hover";
-import { webFont, webType } from "../web-theme";
+import { pressOnEnter, webFont, webType } from "../web-theme";
 
 /** The search box: rounded, with the reference's orange button at its end. "/" jumps to it. */
 function SearchBox({
@@ -112,6 +112,7 @@ function RoundIconButton({
       accessibilityRole="link"
       accessibilityLabel={label}
       onPress={onPress}
+      {...pressOnEnter(onPress)}
       {...hover}
       style={{
         width: 48,
@@ -180,6 +181,7 @@ export function BoardHeader({
           accessibilityRole="link"
           accessibilityLabel={`Your account: ${user.name}`}
           onPress={onOpenAccount}
+          {...pressOnEnter(onOpenAccount)}
           {...accountHover}
           style={{
             flexDirection: "row",

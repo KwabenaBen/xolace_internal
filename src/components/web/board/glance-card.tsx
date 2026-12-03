@@ -5,7 +5,7 @@ import { Pressable, Text, View } from "react-native";
 import { colors, fonts, usePageColors } from "@/components/ui/theme";
 
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 export type GlanceItem = {
   label: string;
@@ -23,6 +23,7 @@ function GlanceRow({ item, last }: { item: GlanceItem; last: boolean }): JSX.Ele
       accessibilityRole="link"
       accessibilityLabel={`${item.label}: ${item.count}`}
       onPress={item.onOpen}
+      {...pressOnEnter(item.onOpen)}
       {...hover}
       style={{
         flexDirection: "row",

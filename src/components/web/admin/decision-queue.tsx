@@ -10,7 +10,7 @@ import { LiquidButton } from "../liquid-button";
 import { useEnterFrom, useHoverLift } from "../motion";
 import { SlidingTabs } from "../page";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 import { QUEUE_KINDS, type QueueItem, type QueueKind } from "./admin-data";
 
@@ -182,6 +182,7 @@ function QueueCard({
       accessibilityRole="link"
       accessibilityLabel={`${kind.label}: ${item.title}. ${name}${item.person?.title ? `, ${item.person.title}` : ""}, ${asked}.${item.detail !== "" ? ` ${item.detail}.` : ""} ${item.status.label}.${lime ? " Waiting longest." : ""} Opens the task to ${kind.verb.toLowerCase()}.`}
       onPress={onOpen}
+      {...pressOnEnter(onOpen)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

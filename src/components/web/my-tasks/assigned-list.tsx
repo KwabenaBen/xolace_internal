@@ -19,7 +19,7 @@ import { TASK_KIND_LABELS, TASK_PRIORITY_LABELS, TASK_STATUS_LABELS } from "@/co
 import { usePressScale, useTweenTo } from "../motion";
 import { SlidingTabs } from "../page";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 import { KIND_ICONS, type StatusFilter } from "./my-tasks-data";
 
@@ -180,6 +180,7 @@ export function TextLink({
     <Pressable
       accessibilityRole={role}
       onPress={onPress}
+      {...(role === "link" ? pressOnEnter(onPress) : {})}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}
@@ -275,6 +276,7 @@ function Row({
       accessibilityRole="link"
       accessibilityLabel={`${task.title}${featureTitle !== undefined ? `, ${featureTitle}` : ""}. ${TASK_KIND_LABELS[task.kind]}, ${TASK_PRIORITY_LABELS[task.priority]} priority. ${TASK_STATUS_LABELS[task.status]}, ${percent}% done, ${task.deadline === undefined || task.status === "verified" ? due : `due ${formatDeadline(task.deadline, now)} (${due})`}`}
       onPress={onOpen}
+      {...pressOnEnter(onOpen)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

@@ -10,7 +10,7 @@ import { colors, STATUS_COLORS } from "@/components/ui/theme";
 
 import { useEnterFrom, useGrowIn, usePressScale, useTweenTo } from "../motion";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 import { KIND_ICONS } from "./my-tasks-data";
 
@@ -220,6 +220,7 @@ function OpenButton({ title, onPress }: { title: string; onPress: () => void }):
       accessibilityRole="link"
       accessibilityLabel={`Open ${title}`}
       onPress={onPress}
+      {...pressOnEnter(onPress)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...press}

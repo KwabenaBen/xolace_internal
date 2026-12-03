@@ -11,7 +11,7 @@ import { TASK_STATUS_LABELS } from "@/constants/labels";
 import { LiquidButton } from "../liquid-button";
 import { useEnterFrom, useHoverLift } from "../motion";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 import { KIND_ICONS, type Headline } from "./my-tasks-data";
 
@@ -184,6 +184,7 @@ function UpNextCard({
       accessibilityRole="link"
       accessibilityLabel={`${number}: ${task.title}${featureTitle !== undefined ? `, ${featureTitle}` : ""}. ${TASK_STATUS_LABELS[task.status]}, ${task.deadline === undefined ? due : `due ${formatDeadline(task.deadline, now)} (${due})`}`}
       onPress={onOpen}
+      {...pressOnEnter(onOpen)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

@@ -12,7 +12,7 @@ import { colors, fonts, PAPER, type PageColors } from "@/components/ui/theme";
 import { LiquidButton } from "../liquid-button";
 import { useHoverLift, useTweenTo } from "../motion";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 import { LATE_BANDS } from "./lists-data";
 
@@ -463,6 +463,7 @@ function KindRow({
       accessibilityRole="link"
       accessibilityLabel={`${label}: ${count}. Goes to the section.`}
       onPress={onPress}
+      {...pressOnEnter(onPress)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hover}

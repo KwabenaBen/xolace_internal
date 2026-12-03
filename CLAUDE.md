@@ -454,7 +454,8 @@ Aliases: `@/…` → `src/…`, `@convex/…` → `convex/…` (e.g. `@convex/_g
 - **Keys on web Pressables** (`src/components/web/web-theme.ts`): React Native Web presses only a
   role "button" on Space, so a checkbox, radio or tab spreads `pressOnSpace(press)`; a
   role "link" Pressable is a `<div>` that Enter never clicks, so it spreads `pressOnEnter(press)`
-  (the logs pages and the breadcrumb do; other links on the website don't yet).
+  (every link on the website does, only while it is live where it can be disabled; the phone
+  layout's links, also shown in a narrow browser window, don't yet).
 - **Forms** (modals): `HeaderCancel` (an ✕, the user's choice 14 Nov) top left; `useUnsavedGuard(initial, values)` asks before
   discarding changes (Expo Router's `usePreventRemove`; call `markSaving()` before saving);
   errors show above the save button.

@@ -10,7 +10,7 @@ import { TASK_KIND_LABELS, TASK_STATUS_LABELS } from "@/constants/labels";
 
 import { useHoverLift, usePressScale, useTweenTo } from "../motion";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 import { dueLine } from "./person-data";
 import { CardTitle } from "./person-parts";
@@ -121,6 +121,7 @@ function TaskCard({
       accessibilityRole="link"
       accessibilityLabel={`${task.title}, ${TASK_KIND_LABELS[task.kind]}. ${TASK_STATUS_LABELS[task.status]}, ${percent} percent. ${due}. Opens the task`}
       onPress={() => onOpen(task._id)}
+      {...pressOnEnter(() => onOpen(task._id))}
       onHoverIn={() => {
         hover.onHoverIn();
         onPick(task._id);

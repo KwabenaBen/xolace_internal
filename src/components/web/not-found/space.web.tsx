@@ -125,7 +125,8 @@ export function Space({ dark }: SpaceProps): JSX.Element {
     };
 
     const draw = (now: number) => {
-      const seconds = (now - from) / 1000;
+      // A frame's timestamp can be a moment before the sky appeared: start from nought.
+      const seconds = Math.max(0, (now - from) / 1000);
       const t = reduceMotion ? 4 : clock(seconds);
       context.clearRect(0, 0, width, height);
 

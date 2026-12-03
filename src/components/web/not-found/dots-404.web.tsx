@@ -59,7 +59,7 @@ export function Dots404({ color }: Dots404Props): JSX.Element {
     let frame = 0;
 
     const draw = (now: number) => {
-      const t = reduceMotion ? 9 : (now - from) / 1000;
+      const t = reduceMotion ? 9 : Math.max(0, (now - from) / 1000);
       context.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
       let settled = true;
       for (const dot of dots) {

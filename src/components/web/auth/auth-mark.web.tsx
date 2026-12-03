@@ -89,7 +89,10 @@ export function AuthMark({ color, fly, spinning }: AuthMarkProps): JSX.Element {
       const dot = dots[i];
       if (spinning && !reduceMotion) {
         // Each dot slides to the next place round the "c", on a loop.
-        const k = (((now - spinFrom) / 1000) * 7 + MARK_ROUND.indexOf(i)) % MARK_ROUND.length;
+        // A frame's timestamp can be a moment before the loader began: never count back from
+        // there (a negative place round the "c" would have no dot).
+        const elapsed = Math.max(0, (now - spinFrom) / 1000);
+        const k = (elapsed * 7 + MARK_ROUND.indexOf(i)) % MARK_ROUND.length;
         const a = Math.floor(k);
         const from = dots[MARK_ROUND[a]];
         const to = dots[MARK_ROUND[(a + 1) % MARK_ROUND.length]];

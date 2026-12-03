@@ -818,24 +818,41 @@ logs.
   lavender card (your log with **Edit**, or a prompt and **Write today's log**), and **the team**
   on one day: everyone's row with how their day went, the start of their log and anything
   blocking them. Tap a pill, or step back with the arrows, to see the team on an earlier day.
-- **On a computer**, the Logs page puts today on a lavender hero beside your week (pick a day to
-  see the team's), then the team on that day, a row each with their whole log and its tasks
-  (tap a task to open it), and beside it **this week** for the whole team at a glance: a dot per
-  person per day. Rows and pills ease in on hover, as across the website.
+- **On a computer**, the Logs page follows the team's Tasktally pin, a feed of the week:
+  - **At the top**, the date and "Logs", a **search** through the team's logs (what they did,
+    next, what blocked them, the tasks named; matches are marked in yellow; Escape clears it), a
+    **Filter** (everything, logs that mention a task, or logs edited after writing; the arrow
+    keys move through it) and **Write
+    today's log** (**Edit today's log** once it's written; **Add a weekend line** at the
+    weekend).
+  - **"Daily logs" on the left**: the team, you first, each with a dot for Monday to Friday
+    (green: logged; red: missed; a ring: not yet). Tick people to narrow the feed to them
+    (**Only me** / **Everyone** switch quickly; the last one ticked stays); the arrow on a row
+    opens their logs. It stays in view as you scroll.
+  - **Your log for today** heads the feed: whether it's written and when it locks, then a box like
+    a message field ("What did you get done today?", with Did, Next, Blocked by and Tasks) that
+    opens the form, or your log with **Edit your log**.
+  - **Tabs** for All, Logged, Not yet and Missed, each with its count, and a **week switcher**
+    (This week, Last week, then dates; not past this week, nor back past the first week anyone
+    was on Cadence). In a narrow window the switcher moves up a line, above the tabs.
+  - **The week's days**, newest first ("Today", "Yesterday", then dates): each log as an item
+    (their avatar, "Abena Owusu logged", the time, "edited twice", then the log: Did, Next,
+    Blocked by, and its tasks as tiles with their status; click one to open the task), then on one
+    line each who hasn't logged yet today ("open until midnight (GMT)") and who Cadence recorded
+    no log from, with their names as chips that open their logs. While searching or filtering,
+    only the logs that match are shown (Not yet and Missed say so). Going back a week shows
+    everyone who was on the team then, even someone who has left since.
 - **A person's logs.** Tap anyone (on the Logs tab, or **Daily logs** on their card on People)
   for their week, how the last four weeks went ("12 logs and 1 missed weekday in the last 4
   weeks"), and every log and missed weekday, newest first, four weeks at a time (**Show
   earlier** goes further back, to the day they joined).
-  On a computer the page keeps its pastel header and day-by-day list, with, from the team's
-  Tasktally pin:
-  - **Search and Filter** at the top: the search goes through their logs (what they did, next,
-    what blocked them, the tasks named; matches are marked in yellow; Escape clears it), and the
-    filter shows everything, logs that mention a task, or logs edited after writing. While either
-    is in use, missed days are left out.
-  - **A "Daily logs" card on the left**, switching between **People** (the team, each with how
-    many of this week's weekdays so far they've logged, red once they've missed one; click someone
-    for their logs) and **Weeks** (the weeks shown, how much of each was logged; click one to jump
-    to it). It stays in view as you scroll.
+  On a computer it's the Logs page's design for one person: where you came from (Logs, or People)
+  with their name, a search through their logs and the Filter (and **Write today's log** on your
+  own); the team on the left with the person shown picked out (click anyone to switch to them;
+  their own search and week start afresh); their card (initials, name, title, how the last four
+  weeks went, "deactivated" if so); the same tabs and week switcher, back to the week they joined
+  ("Abena joined Cadence on Mon 9 Nov."); and each day: their log, "hasn't logged yet", or
+  "Cadence recorded no log from Abena".
 
 ## People
 

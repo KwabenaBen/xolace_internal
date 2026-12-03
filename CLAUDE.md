@@ -154,11 +154,14 @@ src/components/          Shared UI (Screen, OfflineBanner, ErrorScreen (the sign
                          CardHead, QuoteBox, ProofChip, CriteriaRows, CriteriaProgress,
                          WideButton, NoteField…), task-notice.tsx, review-card.tsx,
                          extension-card.tsx, history-card.tsx (the progress chart, comments)),
-                         logs/ (the computer's Logs page and a person's logs: web-logs.tsx,
-                         web-person-logs.tsx (the pastel header and timeline, with the
-                         Tasktally pin's search, filter and "Daily logs" card),
-                         person-logs-data.ts (search/filter matching, the weeks list),
-                         person-logs-side.tsx, log-parts.tsx), my-tasks/ (the computer's My
+                         logs/ (the computer's Logs page and a person's logs, after the
+                         Tasktally pin: web-logs.tsx, web-person-logs.tsx (the same design for
+                         one person), logs-data.ts (the member column, the feed's days for the
+                         team or one person, tab counts), logs-controls.tsx (SearchField,
+                         FilterMenu, WeekSwitch, FeedBar), logs-team-card.tsx (the "Daily
+                         logs" column: tick people, or switch person), logs-feed.tsx
+                         (YourDayCard, FeedDayGroup), person-logs-data.ts (week names, search
+                         matching), log-parts.tsx (a log's card, task tiles)), my-tasks/ (the computer's My
                          Tasks, after the Filko, VOXIE and calendar.me pins: web-my-tasks.tsx,
                          my-tasks-data.ts (the headline, up next, waiting items, filters, calendar
                          maths), my-tasks-hero.tsx, waiting-cards.tsx, assigned-list.tsx,
@@ -448,6 +451,10 @@ Aliases: `@/…` → `src/…`, `@convex/…` → `convex/…` (e.g. `@convex/_g
   asks when there are changes); signing in/out cross-fades (root stack `animation: "fade"`);
   tabs shift (`animation: "shift"`, none with Reduce Motion). Web stacks don't animate.
 - On web, inline `pointerEvents: "box-none"` is ignored (not CSS): put it in a `StyleSheet`.
+- **Keys on web Pressables** (`src/components/web/web-theme.ts`): React Native Web presses only a
+  role "button" on Space, so a checkbox, radio or tab spreads `pressOnSpace(press)`; a
+  role "link" Pressable is a `<div>` that Enter never clicks, so it spreads `pressOnEnter(press)`
+  (the logs pages and the breadcrumb do; other links on the website don't yet).
 - **Forms** (modals): `HeaderCancel` (an ✕, the user's choice 14 Nov) top left; `useUnsavedGuard(initial, values)` asks before
   discarding changes (Expo Router's `usePreventRemove`; call `markSaving()` before saving);
   errors show above the save button.
@@ -693,6 +700,11 @@ UX, security) and write the findings up before moving on.
     (the user's call after a first mockup also built on their Smoove poster), on
     `cadence-phase-7-authscreen` (`0d6959e`). Not found comes from their "404 in space" picture
     (the 404 in the wordmark's dots, the user's pick), on `cadence-phase-7-notfoundscreen`.
+    The Logs page comes from their Tasktally pin (a feed of the week, the team column, your
+    log at the head), and a person's logs follow the same design (the user's ask), on
+    `cadence-phase-7-logsscreen`; a first redesign of only the person's page, which the user
+    had reverted except for its search, filter and side card, is `cadence-phase-7-personlogsscreen`
+    (`8749ac1`).
   - _Password reset:_ an **admin-issued one-time reset code**: an admin taps Reset password on
     a person's People card and gets a code to hand over, like invite codes. No email (Resend
     stays postponed).

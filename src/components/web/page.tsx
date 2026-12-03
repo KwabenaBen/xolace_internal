@@ -14,7 +14,7 @@ import { usePageColors } from "@/components/ui/theme";
 
 import { usePressScale, useTweenTo } from "./motion";
 import { useHover } from "./use-hover";
-import { webType } from "./web-theme";
+import { pressOnEnter, webType } from "./web-theme";
 
 /** The website's pages: as wide as the Board, centred past that. */
 export const WEB_PAGE_MAX_WIDTH = 1280;
@@ -76,13 +76,24 @@ export function Breadcrumb({
 function CrumbLink({ label, onPress }: { label: string; onPress: () => void }): JSX.Element {
   const c = usePageColors();
   const [hovered, hover] = useHover();
+  const [focused, setFocused] = useState(false);
+  const lit = hovered || focused;
   return (
-    <Pressable accessibilityRole="link" onPress={onPress} {...hover} hitSlop={6}>
+    <Pressable
+      accessibilityRole="link"
+      onPress={onPress}
+      // A link-role Pressable is a <div>: Enter needs this to open it.
+      {...pressOnEnter(onPress)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      {...hover}
+      hitSlop={6}
+    >
       <Text
         style={{
           ...webType.small,
-          color: hovered ? c.text : c.muted,
-          textDecorationLine: hovered ? "underline" : "none",
+          color: lit ? c.text : c.muted,
+          textDecorationLine: lit ? "underline" : "none",
         }}
       >
         {label}

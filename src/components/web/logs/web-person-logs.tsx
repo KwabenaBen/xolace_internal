@@ -1,53 +1,47 @@
-import { Ionicons } from "@expo/vector-icons";
+import { useQuery } from "convex/react";
 import { useRouter } from "expo-router";
-import { useEffect, useEffectEvent, useRef, useState, type ComponentRef, type JSX } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useState, type JSX } from "react";
+import { ActivityIndicator, Text, View } from "react-native";
 
-import { isWeekendDate } from "@convex/lib/dates";
+import { api } from "@convex/_generated/api";
+import { endOfDayGmt, isWeekendDate, shortDay } from "@convex/lib/dates";
 
 import {
   dayName,
-  markFor,
-  spokenDay,
   useTeamWeek,
   useToday,
   weekDates,
+  type TeamDay,
 } from "@/components/logs/log-days";
-import {
-  entriesOf,
-  historyWindow,
-  summaryLine,
-  useHistoryWindow,
-  type HistoryEntry,
-  type PersonRange,
-} from "@/components/logs/use-history";
+import { summaryLine, useHistoryWindow, type PersonRange } from "@/components/logs/use-history";
 import { Avatar, pastelFor } from "@/components/people/avatar";
-import { colors, fonts, usePageColors, type PageColors } from "@/components/ui/theme";
+import { fonts, usePageColors } from "@/components/ui/theme";
 import { useSignedInUser } from "@/lib/use-current-user";
 
-import { useTweenTo } from "../motion";
 import { ActionButton, Breadcrumb, WebPage } from "../page";
-import { useHover } from "../use-hover";
-import { pressOnSpace, webType } from "../web-theme";
+import { webType } from "../web-theme";
 
-import { WebLogContent, WebMarkPill, WebWeekPills } from "./log-parts";
-import { entryShows, mondayOf, weekList, type FeedFilter } from "./person-logs-data";
-import { LogsSide } from "./person-logs-side";
-
-const CLEAR = "rgba(127,127,127,0)";
-const FILTERS: { value: FeedFilter; label: string }[] = [
-  { value: "everything", label: "Everything" },
-  { value: "tasks", label: "Mentions a task" },
-  { value: "edited", label: "Edited after writing" },
-];
-
-type TeamDay = NonNullable<ReturnType<typeof useTeamWeek>[number]>;
+import { FeedBar, FilterMenu, SearchField } from "./logs-controls";
+import {
+  emptyWords,
+  forTab,
+  members,
+  personDays,
+  shiftWeek,
+  tabCounts,
+  type LogsTab,
+} from "./logs-data";
+import { FeedDayGroup } from "./logs-feed";
+import { LogsTeamCard } from "./logs-team-card";
+import { mondayOf, weekSpan, weekTitle, type FeedFilter } from "./person-logs-data";
 
 /**
- * One person's logs on the website layout: their pastel as a hero (name, title, how the last four
- * weeks went, and their week), then every log and missed weekday, newest first, as a timeline,
- * four weeks at a time. Beside it, after the Tasktally pin's member column, a "Daily logs" card
- * to switch person or jump to a week; above it, a search through their logs and a filter.
+ * One person's daily logs on the website layout, in the Logs page's design (after the Tasktally
+ * pin): a top bar (where you are; a search through their logs and a filter); on the left the
+ * team's column (this week's dots; the person shown picked out; a click opens someone else's); on
+ * the right their card (name, title, how the last four weeks went), tabs for All / Logged / Not
+ * yet / Missed with counts and a week switcher, then that week's days newest first: each log as
+ * an item with its card, and a missed day (or today, not yet written) as one line.
  */
 export function WebPersonLogs({
   userId,
@@ -60,24 +54,23 @@ export function WebPersonLogs({
   const router = useRouter();
   const c = usePageColors();
   const { now, today } = useToday();
-  const loadedFirst = useHistoryWindow(userId, today, 0);
-  const loadedWeek = useTeamWeek(today);
-  // While a new day's (or the same person's refreshed) data loads, the page keeps what it had,
-  // so it doesn't empty itself (and lose the search) at midnight.
+  const loadedSummary = useHistoryWindow(userId, today, 0);
+  const loadedTeam = useTeamWeek(today);
+  // While a new day's data loads, the page keeps what it had (so midnight doesn't empty it).
   const [kept, setKept] = useState<{
     userId: string;
-    first: PersonRange | null;
-    week: TeamDay[];
+    summary: PersonRange | null;
+    team: TeamDay[];
   } | null>(null);
-  const ready = loadedFirst !== undefined && loadedWeek.every((day) => day !== undefined);
+  const ready = loadedSummary !== undefined && loadedTeam.every((day) => day !== undefined);
   if (
     ready &&
     (kept === null ||
       kept.userId !== userId ||
-      kept.first !== loadedFirst ||
-      kept.week.some((day, i) => day !== loadedWeek[i]))
+      kept.summary !== loadedSummary ||
+      kept.team.some((day, i) => day !== loadedTeam[i]))
   ) {
-    setKept({ userId, first: loadedFirst, week: loadedWeek as TeamDay[] });
+    setKept({ userId, summary: loadedSummary, team: loadedTeam as TeamDay[] });
   }
   const shown = kept !== null && kept.userId === userId ? kept : null;
   const back = fromPeople
@@ -93,7 +86,7 @@ export function WebPersonLogs({
       </WebPage>
     );
   }
-  if (shown.first === null) {
+  if (shown.summary === null) {
     return (
       <WebPage>
         <Breadcrumb trail={[back]} current="Not found" />
@@ -108,12 +101,12 @@ export function WebPersonLogs({
   }
   return (
     <PersonLogsView
-      // A new person starts afresh (their own search, filter and weeks).
+      // A new person starts afresh (their own week, search and filter).
       key={userId}
       userId={userId}
       fromPeople={fromPeople}
-      first={shown.first}
-      teamWeek={shown.week}
+      summary={shown.summary}
+      team={shown.team}
       back={back}
       now={now}
       today={today}
@@ -124,16 +117,16 @@ export function WebPersonLogs({
 function PersonLogsView({
   userId,
   fromPeople,
-  first,
-  teamWeek,
+  summary,
+  team,
   back,
   now,
   today,
 }: {
   userId: string;
   fromPeople: boolean;
-  first: PersonRange;
-  teamWeek: TeamDay[];
+  summary: PersonRange;
+  team: TeamDay[];
   back: { label: string; onPress: () => void };
   now: number;
   today: string;
@@ -141,52 +134,26 @@ function PersonLogsView({
   const me = useSignedInUser();
   const router = useRouter();
   const c = usePageColors();
-  const [windows, setWindows] = useState(1);
-  const [older, setOlder] = useState<Record<number, PersonRange>>({});
+  const [shownDate, setShownDate] = useState<string | null>(null);
+  const [tab, setTab] = useState<LogsTab>("all");
   const [filter, setFilter] = useState<FeedFilter>("everything");
   const [query, setQuery] = useState("");
 
-  const { user } = first;
+  const { user, joined } = summary;
   const isMe = user._id === me._id;
   const firstName = user.name.trim().split(/\s+/)[0] || user.name;
+  const weekDate = shownDate ?? today;
+  const days = weekDates(weekDate);
+  const shownWeek = useQuery(api.dailyLogs.range, { userId, from: days[0], to: days[6] });
+  const onThisWeek = mondayOf(weekDate) === mondayOf(today);
+  const atFirstWeek = mondayOf(weekDate) <= mondayOf(joined);
 
-  // Every window loaded so far, newest first.
-  const olderRanges = Array.from({ length: windows - 1 }, (_, i) => older[i + 1]);
-  const entries: HistoryEntry[] = [
-    ...entriesOf(first),
-    ...olderRanges.filter((range) => range !== undefined).flatMap((range) => entriesOf(range)),
-  ];
-  const loadingOlder = olderRanges.some((range) => range === undefined);
-  const more = historyWindow(today, windows - 1).from > first.joined;
-  const searching = query.trim() !== "" || filter !== "everything";
-  const visible = entries.filter((entry) => entryShows(entry, { filter, query }));
-  const hasToday = entries.some((entry) => entry.date === today);
-  const openToday =
-    !isWeekendDate(today) && !hasToday && today >= first.joined && user.isActive ? today : null;
-
-  // The team for the side card: today's people, each with this week's weekdays so far.
-  const week = weekDates(today);
-  const todayData = teamWeek[week.indexOf(today)];
-  const people = todayData.people.map((person) => {
-    const marks = week.map((date, i) =>
-      isWeekendDate(date)
-        ? "off"
-        : markFor(
-            date,
-            today,
-            teamWeek[i].people.find((p) => p.user._id === person.user._id)
-          )
-    );
-    const count = (mark: string) => marks.filter((m) => m === mark).length;
-    return {
-      user: person.user,
-      logged: count("logged"),
-      missed: count("missed"),
-      due: count("logged") + count("missed") + count("open"),
-    };
-  });
-  const byDate = new Map(entriesOf(first).map((entry) => [entry.date, entry]));
-  const marks = week.map((date) => markFor(date, today, byDate.get(date)));
+  const feed =
+    shownWeek === undefined || shownWeek === null
+      ? []
+      : personDays(shownWeek, days, today, { filter, query });
+  const counts = tabCounts(feed);
+  const visible = forTab(feed, tab);
 
   const openTask = (taskId: string) =>
     router.push({ pathname: "/tasks/[taskId]", params: { taskId } });
@@ -198,31 +165,11 @@ function PersonLogsView({
       params: fromPeople ? { userId: id, from: "people" } : { userId: id },
     });
   };
-  const jumpTo = (monday: string) => {
-    const scroll = () =>
-      document
-        .getElementById(weekAnchor(monday))
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    if (searching) {
-      // The week may be hidden by the search or the filter: show everything, then go there.
-      setFilter("everything");
-      setQuery("");
-      setTimeout(scroll, 60);
-    } else {
-      scroll();
-    }
-  };
-
-  // The first row of each week is where a jump from the side card lands.
-  const firstOfWeek = new Set<string>();
-  const seen = new Set<string>();
-  for (const entry of visible) {
-    const monday = mondayOf(entry.date);
-    if (!seen.has(monday)) {
-      seen.add(monday);
-      firstOfWeek.add(entry.date);
-    }
-  }
+  // Your log for today, from the team's week (not the feed, which the search and week narrow).
+  const todayLog =
+    team[weekDates(today).indexOf(today)]?.people.find((person) => person.user._id === me._id)
+      ?.log ?? null;
+  const weekend = isWeekendDate(today);
 
   return (
     <WebPage>
@@ -236,7 +183,15 @@ function PersonLogsView({
         }}
       >
         <Breadcrumb trail={[back]} current={isMe ? "Your logs" : user.name} />
-        <View style={{ flexDirection: "row", gap: 10 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 10,
+            flexShrink: 1,
+            minWidth: 0,
+          }}
+        >
           <SearchField
             c={c}
             value={query}
@@ -244,507 +199,128 @@ function PersonLogsView({
             placeholder={isMe ? "Search your logs" : `Search ${firstName}'s logs`}
           />
           <FilterMenu c={c} value={filter} onChange={setFilter} />
+          {isMe ? (
+            <ActionButton
+              label={
+                todayLog !== null
+                  ? "Edit today's log"
+                  : weekend
+                    ? "Add a weekend line"
+                    : "Write today's log"
+              }
+              icon={todayLog !== null ? "create-outline" : "add"}
+              onPress={() => router.push("/logs/write")}
+            />
+          ) : null}
         </View>
       </View>
 
       <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 22 }}>
-        <LogsSide
-          people={people}
+        <LogsTeamCard
+          members={members(team, today, me._id)}
+          week={weekDates(today).slice(0, 5)}
           shownId={user._id}
-          weeks={weekList(entries, openToday)}
-          today={today}
-          onPerson={openPerson}
-          onWeek={jumpTo}
+          youId={me._id}
+          onOpenPerson={openPerson}
         />
-        <View style={{ flex: 1, minWidth: 0, gap: 24 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <View
             style={{
               flexDirection: "row",
-              flexWrap: "wrap",
               alignItems: "center",
-              gap: 28,
-              borderRadius: 28,
-              borderWidth: 1.5,
-              borderColor: colors.ink,
-              backgroundColor: pastelFor(user._id),
-              padding: 28,
-            }}
-          >
-            <View
-              style={{
-                flexGrow: 1,
-                flexBasis: 360,
-                minWidth: 0,
-                flexDirection: "row",
-                gap: 20,
-                alignItems: "center",
-              }}
-            >
-              <Avatar size={76} fill={colors.tagFill} name={user.name} dim={!user.isActive} />
-              <View style={{ flex: 1, gap: 6 }}>
-                <Text
-                  accessibilityRole="header"
-                  aria-level={1}
-                  style={{
-                    fontFamily: fonts.black,
-                    fontSize: 40,
-                    lineHeight: 46,
-                    letterSpacing: -1.2,
-                    color: colors.ink,
-                  }}
-                >
-                  {isMe ? "Your logs" : user.name}
-                </Text>
-                <Text style={{ ...webType.body, fontSize: 15, color: colors.ink }}>
-                  {isMe ? summaryLine(first) : `${user.title} · ${summaryLine(first)}`}
-                </Text>
-              </View>
-            </View>
-            <View
-              style={{
-                flexBasis: 360,
-                flexGrow: 0,
-                gap: 12,
-                borderRadius: 20,
-                borderWidth: 1.5,
-                borderColor: colors.ink,
-                backgroundColor: colors.tagFill,
-                padding: 20,
-              }}
-            >
-              <Text style={{ fontFamily: fonts.extraBold, fontSize: 16, color: colors.ink }}>
-                This week
-              </Text>
-              <WebWeekPills week={week} today={today} marks={marks} />
-            </View>
-          </View>
-
-          <View
-            style={{
-              borderRadius: 22,
+              gap: 14,
+              borderRadius: 16,
               borderWidth: 1,
               borderColor: c.hairline,
               backgroundColor: c.panel,
-              paddingHorizontal: 24,
-              paddingVertical: 8,
+              padding: 16,
             }}
           >
-            {visible.length === 0 ? (
-              <Text style={{ ...webType.body, color: c.muted, paddingVertical: 18 }}>
-                {query.trim() !== ""
-                  ? `Nothing matches “${query.trim()}”.`
-                  : searching
-                    ? "No logs like that in these weeks."
-                    : "Nothing logged in these weeks."}
+            <Avatar size={48} fill={pastelFor(user._id)} name={user.name} dim={!user.isActive} />
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+              <Text
+                accessibilityRole="header"
+                aria-level={1}
+                numberOfLines={1}
+                style={{
+                  fontFamily: fonts.bold,
+                  fontSize: 22,
+                  lineHeight: 28,
+                  letterSpacing: -0.4,
+                  color: c.text,
+                }}
+              >
+                {isMe ? "Your logs" : user.name}
               </Text>
-            ) : (
-              visible.map((entry) => (
-                <TimelineRow
-                  key={entry.date}
-                  c={c}
-                  entry={entry}
-                  today={today}
-                  now={now}
-                  query={query}
-                  anchor={
-                    firstOfWeek.has(entry.date) ? weekAnchor(mondayOf(entry.date)) : undefined
-                  }
-                  onOpenTask={openTask}
-                />
-              ))
-            )}
-            {olderRanges.map((_, i) => (
-              <WindowLoader
-                key={i + 1}
-                userId={userId}
-                today={today}
-                index={i + 1}
-                onLoaded={(range) => setOlder((all) => ({ ...all, [i + 1]: range }))}
-              />
-            ))}
-            <View
-              style={{
-                paddingVertical: 18,
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 12,
-              }}
-            >
-              {more ? (
-                <ActionButton
-                  label="Show earlier"
-                  icon="time-outline"
-                  variant="secondary"
-                  onPress={() => setWindows((n) => n + 1)}
-                />
-              ) : (
-                <Text style={{ ...webType.small, color: c.muted }}>
-                  {isMe ? "You" : firstName} joined Cadence on {spokenDay(first.joined)}.
-                </Text>
-              )}
-              {/* Beside the button, so it keeps the keyboard's place while the weeks load. */}
-              {loadingOlder ? <ActivityIndicator color={c.text} /> : null}
+              <Text style={{ ...webType.small, color: c.muted }}>
+                {[
+                  isMe ? null : user.title,
+                  summaryLine(summary),
+                  user.isActive ? null : "deactivated",
+                ]
+                  .filter((part) => part !== null && part !== "")
+                  .join(" · ")}
+              </Text>
             </View>
           </View>
+
+          <FeedBar
+            c={c}
+            tab={tab}
+            onTab={setTab}
+            counts={counts}
+            week={{
+              title: weekTitle(mondayOf(weekDate), today),
+              span: weekSpan(mondayOf(weekDate)),
+              // Not before the week they joined.
+              onBack: atFirstWeek ? undefined : () => setShownDate(shiftWeek(weekDate, -1)),
+              onForward: onThisWeek
+                ? undefined
+                : () => {
+                    const next = shiftWeek(weekDate, 1);
+                    setShownDate(mondayOf(next) === mondayOf(today) ? null : next);
+                  },
+            }}
+          />
+
+          {shownWeek === undefined ? (
+            <ActivityIndicator color={c.text} style={{ paddingVertical: 48 }} />
+          ) : visible.length === 0 ? (
+            <Text style={{ ...webType.body, color: c.muted, paddingVertical: 28 }}>
+              {emptyWords({ tab, filter, query })}
+            </Text>
+          ) : (
+            visible.map((day) => {
+              const name = dayName(day.date, today, now);
+              const date =
+                name === "Today" || name === "Yesterday"
+                  ? shortDay(endOfDayGmt(day.date) ?? 0, now)
+                  : "";
+              return (
+                <FeedDayGroup
+                  key={day.date}
+                  c={c}
+                  title={name}
+                  date={date}
+                  logs={day.logs}
+                  open={day.open}
+                  missed={day.missed}
+                  youId={me._id}
+                  query={query}
+                  single
+                  onOpenTask={openTask}
+                  onOpenPerson={openPerson}
+                />
+              );
+            })
+          )}
+          {atFirstWeek && shownWeek !== undefined ? (
+            <Text style={{ ...webType.tiny, color: c.muted, paddingTop: 18 }}>
+              {`${isMe ? "You" : firstName} joined Cadence on ${shortDay(endOfDayGmt(joined) ?? 0, now)}.`}
+            </Text>
+          ) : null}
         </View>
       </View>
     </WebPage>
   );
 }
-
-/** The id a week's first row carries, for the side card's jump. */
-function weekAnchor(monday: string): string {
-  return `logs-week-${monday}`;
-}
-
-/** A day with a log or a missed weekday: the date on the left, the log on the right. */
-function TimelineRow({
-  c,
-  entry,
-  today,
-  now,
-  query,
-  anchor,
-  onOpenTask,
-}: {
-  c: PageColors;
-  entry: HistoryEntry;
-  today: string;
-  now: number;
-  query: string;
-  /** The first row of a week: where a jump from the side card lands. */
-  anchor?: string;
-  onOpenTask: (taskId: string) => void;
-}): JSX.Element {
-  return (
-    <View
-      nativeID={anchor}
-      style={
-        {
-          flexDirection: "row",
-          gap: 24,
-          paddingVertical: 18,
-          borderBottomWidth: 1,
-          borderBottomColor: c.hairline,
-          scrollMarginTop: 16,
-        } as object
-      }
-    >
-      <View style={{ width: 150, gap: 6 }}>
-        <Text
-          accessibilityRole="header"
-          aria-level={2}
-          accessibilityLabel={spokenDay(entry.date)}
-          style={{ ...webType.heading, color: c.text }}
-        >
-          {dayName(entry.date, today, now)}
-        </Text>
-        <WebMarkPill mark={markFor(entry.date, today, entry)} />
-      </View>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        {entry.log ? (
-          <WebLogContent
-            log={entry.log}
-            ink={c.text}
-            muted={c.muted}
-            query={query}
-            onOpenTask={onOpenTask}
-          />
-        ) : (
-          <Text style={{ ...webType.body, color: c.muted }}>No log that weekday.</Text>
-        )}
-      </View>
-    </View>
-  );
-}
-
-/** Loads an older four weeks and hands them up (it draws nothing itself). */
-function WindowLoader({
-  userId,
-  today,
-  index,
-  onLoaded,
-}: {
-  userId: string;
-  today: string;
-  index: number;
-  onLoaded: (range: PersonRange) => void;
-}): null {
-  const range = useHistoryWindow(userId, today, index);
-  // Hands up the window when it arrives (or changes on the server), not on every render.
-  const report = useEffectEvent((loaded: PersonRange) => onLoaded(loaded));
-  useEffect(() => {
-    if (range !== undefined && range !== null) report(range);
-  }, [range]);
-  return null;
-}
-
-/**
- * The search box: an icon, the field, a clear button once there's text (Escape clears too); the
- * edge darkens on focus.
- */
-function SearchField({
-  c,
-  value,
-  onChange,
-  placeholder,
-}: {
-  c: PageColors;
-  value: string;
-  onChange: (text: string) => void;
-  placeholder: string;
-}): JSX.Element {
-  const [focused, setFocused] = useState(false);
-  const box = useRef<ComponentRef<typeof View>>(null);
-  const input = useRef<ComponentRef<typeof TextInput>>(null);
-  const [rest] = useState(c.hairline);
-  useTweenTo(box, { borderColor: focused ? c.text : c.hairline }, 0.2);
-  const clear = () => {
-    onChange("");
-    // The clear button goes away: the keyboard stays in the search box.
-    input.current?.focus();
-  };
-  return (
-    <View
-      ref={box}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 8,
-        width: 320,
-        height: 38,
-        borderRadius: 10,
-        borderWidth: 1,
-        borderColor: rest,
-        backgroundColor: c.page,
-        paddingHorizontal: 12,
-      }}
-    >
-      <Ionicons name="search-outline" size={15} color={c.muted} />
-      <TextInput
-        ref={input}
-        accessibilityLabel={placeholder}
-        value={value}
-        onChangeText={onChange}
-        placeholder={placeholder}
-        placeholderTextColor={c.muted}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        onKeyPress={(event) => {
-          if (event.nativeEvent.key === "Escape" && value !== "") onChange("");
-        }}
-        style={{
-          flex: 1,
-          ...webType.small,
-          fontWeight: "500",
-          color: c.text,
-          ...({ outlineStyle: "none" } as object),
-        }}
-      />
-      {value !== "" ? <ClearButton c={c} onPress={clear} /> : null}
-    </View>
-  );
-}
-
-function ClearButton({ c, onPress }: { c: PageColors; onPress: () => void }): JSX.Element {
-  const [hovered, hover] = useHover();
-  const [focused, setFocused] = useState(false);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Clear the search"
-      onPress={onPress}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      {...hover}
-      hitSlop={8}
-      style={{ width: 22, height: 22, alignItems: "center", justifyContent: "center" }}
-    >
-      <Ionicons name="close-circle" size={17} color={hovered || focused ? c.text : c.muted} />
-    </Pressable>
-  );
-}
-
-/**
- * The Filter: a button that opens a short list of what kind of log to show. Escape, a click
- * outside, or moving the keyboard out of it closes it, and the keyboard goes back to the button.
- */
-function FilterMenu({
-  c,
-  value,
-  onChange,
-}: {
-  c: PageColors;
-  value: FeedFilter;
-  onChange: (value: FeedFilter) => void;
-}): JSX.Element {
-  const [open, setOpen] = useState(false);
-  const [hovered, hover] = useHover();
-  const [focused, setFocused] = useState(false);
-  const button = useRef<ComponentRef<typeof Pressable>>(null);
-  const menu = useRef<ComponentRef<typeof View>>(null);
-  const [rest] = useState(c.hairline);
-  useTweenTo(button, { borderColor: hovered || focused || open ? c.text : c.hairline }, 0.2);
-  const chosen = FILTERS.find((option) => option.value === value);
-
-  const close = useEffectEvent((refocus: boolean) => {
-    setOpen(false);
-    if (refocus) button.current?.focus();
-  });
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close(true);
-    };
-    // Closes once the keyboard has moved on past the list.
-    const onFocusIn = (event: FocusEvent) => {
-      const list = menu.current as unknown as HTMLElement | null;
-      const from = button.current as unknown as HTMLElement | null;
-      const target = event.target as Node | null;
-      if (list !== null && target !== null && !list.contains(target) && target !== from) {
-        close(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    document.addEventListener("focusin", onFocusIn);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.removeEventListener("focusin", onFocusIn);
-    };
-  }, [open]);
-
-  return (
-    <View style={{ position: "relative", zIndex: 3 }}>
-      <Pressable
-        ref={button}
-        accessibilityRole="button"
-        aria-expanded={open}
-        accessibilityLabel={`Filter: ${chosen?.label ?? "Everything"}`}
-        onPress={() => setOpen((was) => !was)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        {...hover}
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 6,
-          height: 38,
-          borderRadius: 10,
-          borderWidth: 1,
-          borderColor: rest,
-          backgroundColor: c.page,
-          paddingHorizontal: 12,
-        }}
-      >
-        <Ionicons
-          name="options-outline"
-          size={15}
-          color={value === "everything" ? c.muted : c.text}
-        />
-        <Text
-          style={{
-            ...webType.small,
-            fontWeight: "500",
-            color: value === "everything" ? c.muted : c.text,
-          }}
-        >
-          {value === "everything" ? "Filter" : chosen?.label}
-        </Text>
-        <Ionicons name={open ? "chevron-up" : "chevron-down"} size={14} color={c.muted} />
-      </Pressable>
-      {open ? (
-        <>
-          {/* A click anywhere else closes it (a mouse-only backdrop: not a stop for the keyboard). */}
-          <Pressable
-            aria-hidden
-            accessible={false}
-            focusable={false}
-            tabIndex={-1}
-            onPress={() => setOpen(false)}
-            style={styles.backdrop}
-          />
-          <View
-            ref={menu}
-            role="radiogroup"
-            aria-label="Show"
-            style={{
-              position: "absolute",
-              top: 44,
-              right: 0,
-              width: 220,
-              borderRadius: 12,
-              borderWidth: 1,
-              borderColor: c.hairline,
-              backgroundColor: c.panel,
-              padding: 6,
-              gap: 2,
-              boxShadow: "0 12px 30px rgba(0,0,0,0.25)",
-            }}
-          >
-            {FILTERS.map((option) => (
-              <MenuItem
-                key={option.value}
-                c={c}
-                label={option.label}
-                chosen={option.value === value}
-                onPress={() => {
-                  onChange(option.value);
-                  setOpen(false);
-                  // The list goes away: the keyboard goes back to the Filter button.
-                  button.current?.focus();
-                }}
-              />
-            ))}
-          </View>
-        </>
-      ) : null}
-    </View>
-  );
-}
-
-function MenuItem({
-  c,
-  label,
-  chosen,
-  onPress,
-}: {
-  c: PageColors;
-  label: string;
-  chosen: boolean;
-  onPress: () => void;
-}): JSX.Element {
-  const [hovered, hover] = useHover();
-  const [focused, setFocused] = useState(false);
-  const item = useRef<ComponentRef<typeof Pressable>>(null);
-  useTweenTo(item, { backgroundColor: hovered || focused ? c.panelRaised : CLEAR }, 0.15);
-  return (
-    <Pressable
-      ref={item}
-      role="radio"
-      aria-checked={chosen}
-      onPress={onPress}
-      {...pressOnSpace(onPress)}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      {...hover}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        borderRadius: 8,
-        paddingHorizontal: 10,
-        paddingVertical: 8,
-        backgroundColor: CLEAR,
-      }}
-    >
-      <Text style={{ ...webType.small, fontWeight: chosen ? "600" : "500", color: c.text }}>
-        {label}
-      </Text>
-      {chosen ? <Ionicons name="checkmark" size={15} color={c.text} /> : null}
-    </Pressable>
-  );
-}
-
-const styles = StyleSheet.create({
-  backdrop: { position: "fixed" as "absolute", top: 0, left: 0, right: 0, bottom: 0 },
-});

@@ -826,6 +826,16 @@ logs.
   for their week, how the last four weeks went ("12 logs and 1 missed weekday in the last 4
   weeks"), and every log and missed weekday, newest first, four weeks at a time (**Show
   earlier** goes further back, to the day they joined).
+  On a computer the page keeps its pastel header and day-by-day list, with, from the team's
+  Tasktally pin:
+  - **Search and Filter** at the top: the search goes through their logs (what they did, next,
+    what blocked them, the tasks named; matches are marked in yellow; Escape clears it), and the
+    filter shows everything, logs that mention a task, or logs edited after writing. While either
+    is in use, missed days are left out.
+  - **A "Daily logs" card on the left**, switching between **People** (the team, each with how
+    many of this week's weekdays so far they've logged, red once they've missed one; click someone
+    for their logs) and **Weeks** (the weeks shown, how much of each was logged; click one to jump
+    to it). It stays in view as you scroll.
 
 ## People
 

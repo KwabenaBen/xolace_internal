@@ -15,21 +15,24 @@ import { TASK_STATUS_LABELS } from "@/constants/labels";
 
 import { useHoverLift, usePressScale, useTweenTo } from "../motion";
 import { useHover } from "../use-hover";
-import { webType } from "../web-theme";
+import { pressOnEnter, webType } from "../web-theme";
 
 /**
  * A log on the website: what they did, what's next and what's in the way (a red dot), then the
- * tasks it was about as pills that open the task. `ink`/`muted` let it sit on a pastel or a panel.
+ * tasks it was about as pills that open the task. `ink`/`muted` let it sit on a pastel or a panel;
+ * `query` marks what was searched for.
  */
 export function WebLogContent({
   log,
   ink,
   muted,
+  query = "",
   onOpenTask,
 }: {
   log: LogView;
   ink: string;
   muted: string;
+  query?: string;
   onOpenTask?: (taskId: string) => void;
 }): JSX.Element {
   const part = (label: string, text: string | undefined, warn = false) =>
@@ -51,14 +54,16 @@ export function WebLogContent({
             {label}
           </Text>
         </View>
-        <Text style={{ ...webType.body, fontSize: 15, lineHeight: 23, color: ink }}>{text}</Text>
+        <Text style={{ ...webType.body, fontSize: 15, lineHeight: 23, color: ink }}>
+          <Marked text={text} query={query} />
+        </Text>
       </View>
     );
   return (
     <View style={{ gap: 12 }}>
       {log.isWeekend ? (
         <Text style={{ ...webType.body, fontSize: 15, lineHeight: 23, color: ink }}>
-          {log.done}
+          <Marked text={log.done} query={query} />
         </Text>
       ) : (
         <>
@@ -73,6 +78,7 @@ export function WebLogContent({
             <TaskPill
               key={task._id}
               title={task.title}
+              query={query}
               status={task.status}
               onPress={onOpenTask ? () => onOpenTask(task._id) : undefined}
             />
@@ -83,13 +89,49 @@ export function WebLogContent({
   );
 }
 
+/**
+ * The words, with what was searched for marked: solid yellow under black ink (a sticker, so it
+ * reads the same in both themes).
+ */
+function Marked({ text, query }: { text: string; query: string }): JSX.Element {
+  const needle = query.trim().toLowerCase();
+  if (needle === "") return <>{text}</>;
+  const parts: { words: string; hit: boolean }[] = [];
+  const lower = text.toLowerCase();
+  let at = 0;
+  for (let hit = lower.indexOf(needle); hit !== -1; hit = lower.indexOf(needle, at)) {
+    if (hit > at) parts.push({ words: text.slice(at, hit), hit: false });
+    parts.push({ words: text.slice(hit, hit + needle.length), hit: true });
+    at = hit + needle.length;
+  }
+  if (at < text.length) parts.push({ words: text.slice(at), hit: false });
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.hit ? (
+          <Text
+            key={i}
+            style={{ backgroundColor: colors.yellow, color: colors.ink, borderRadius: 3 }}
+          >
+            {part.words}
+          </Text>
+        ) : (
+          part.words
+        )
+      )}
+    </>
+  );
+}
+
 /** A linked task: its status dot and title; a wash fades in on hover, and it opens the task. */
 function TaskPill({
   title,
+  query,
   status,
   onPress,
 }: {
   title: string;
+  query: string;
   status: LogView["tasks"][number]["status"];
   onPress?: () => void;
 }): JSX.Element {
@@ -105,6 +147,7 @@ function TaskPill({
       accessibilityLabel={`${title}, ${TASK_STATUS_LABELS[status]}`}
       disabled={onPress === undefined}
       onPress={onPress}
+      {...(onPress !== undefined ? pressOnEnter(onPress) : {})}
       {...press}
       {...hover}
       style={{
@@ -137,7 +180,7 @@ function TaskPill({
         numberOfLines={1}
         style={{ ...webType.tiny, fontWeight: "600", color: colors.ink, flexShrink: 1 }}
       >
-        {title}
+        <Marked text={title} query={query} />
       </Text>
     </Pressable>
   );

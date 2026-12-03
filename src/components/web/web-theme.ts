@@ -51,3 +51,18 @@ export function pressOnSpace(press: () => void): object {
     },
   };
 }
+
+/**
+ * Enter opens it: React Native Web's link-role Pressable is a <div>, which the browser never
+ * "clicks" on Enter, so a link made from one spreads this to work from the keyboard.
+ */
+export function pressOnEnter(press: () => void): object {
+  return {
+    onKeyDown: (event: { key: string; preventDefault: () => void }) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        press();
+      }
+    },
+  };
+}

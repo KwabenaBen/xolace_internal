@@ -155,7 +155,10 @@ src/components/          Shared UI (Screen, OfflineBanner, ErrorScreen (the sign
                          WideButton, NoteField…), task-notice.tsx, review-card.tsx,
                          extension-card.tsx, history-card.tsx (the progress chart, comments)),
                          logs/ (the computer's Logs page and a person's logs: web-logs.tsx,
-                         web-person-logs.tsx, log-parts.tsx), my-tasks/ (the computer's My
+                         web-person-logs.tsx (the pastel header and timeline, with the
+                         Tasktally pin's search, filter and "Daily logs" card),
+                         person-logs-data.ts (search/filter matching, the weeks list),
+                         person-logs-side.tsx, log-parts.tsx), my-tasks/ (the computer's My
                          Tasks, after the Filko, VOXIE and calendar.me pins: web-my-tasks.tsx,
                          my-tasks-data.ts (the headline, up next, waiting items, filters, calendar
                          maths), my-tasks-hero.tsx, waiting-cards.tsx, assigned-list.tsx,
